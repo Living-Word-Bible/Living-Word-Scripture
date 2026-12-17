@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://living-word-bible.github.io/Living-Word-Scripture/sitemap.xml
