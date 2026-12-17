@@ -189,9 +189,9 @@
   </div>
 
   
-  <div style="margin:14px 0 20px;">
-    <button id="open-study-volume" onclick="openStudyVolume()" style="background:#2d5a7f; color:white; border:none; padding:10px 20px; font-size:16px; cursor:pointer; border-radius:4px;">Open Living Word Study</button>
-    <p style="margin-top:12px;"><a href="archaeology.html" style="color:#7f2d2d; font-weight:bold;">Archaeology Finds (searchable)</a></p>
+  <div class="controls-row">
+    <button id="open-study-volume" onclick="openStudyVolume()" style="background:#2d5a7f; color:white;">Open Living Word Study</button>
+    <button onclick="openArchaeologyVolume()" style="background:#7f2d2d; color:white;">Open Archaeology</button>
   </div>
 
   <div id="nav">
@@ -43959,6 +43959,42 @@ Living Word Bible / Living Word Scripture. All rights reserved.
     }
 
     
+    
+    function openArchaeologyVolume() {
+      const vol = document.getElementById('archaeology-volume');
+      if (vol) {
+        vol.style.display = 'block';
+        vol.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        loadArchaeology();
+      }
+    }
+    function closeArchaeologyVolume() {
+      const vol = document.getElementById('archaeology-volume');
+      if (vol) vol.style.display = 'none';
+    }
+    function loadArchaeology() {
+      const contentDiv = document.getElementById('arch-content');
+      if (contentDiv.dataset.loaded) return;
+      fetch('archaeology.html')
+        .then(r => r.text())
+        .then(html => {
+          const body = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+          contentDiv.innerHTML = body ? body[1] : html;
+          contentDiv.dataset.loaded = 'true';
+        })
+        .catch(() => {
+          contentDiv.innerHTML = '<p>Could not load archaeology.html. Make sure the file is uploaded.</p>';
+        });
+    }
+    function searchArchaeology() {
+      const q = document.getElementById('arch-search').value.trim().toLowerCase();
+      const contentDiv = document.getElementById('arch-content');
+      const entries = contentDiv.querySelectorAll('.entry');
+      entries.forEach(e => {
+        e.style.display = (!q || e.textContent.toLowerCase().includes(q)) ? '' : 'none';
+      });
+    }
+
     function openStudyVolume() {
       const vol = document.getElementById('study-volume');
       if (vol) {
@@ -44031,6 +44067,21 @@ This volume gathers the progressive internal cross-references for the Living Wor
 Job stands first as the historical preface. The order follows progressive revelation. Earlier books prepare later ones. Later systems are not allowed to rewrite what came before.
 
 (Full cross-reference text continues here. Use the search above to find specific references or themes.)
+    </div>
+  </div>
+
+
+  <div id="archaeology-volume" style="display:none; background:#f4efe6; padding:20px; margin-top:20px; border:1px solid #ccc;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h2 style="color:#7f2d2d; margin:0;">Archaeology Encyclopedia</h2>
+      <button onclick="closeArchaeologyVolume()" style="background:#555; color:white; border:none; padding:6px 12px; cursor:pointer;">Close</button>
+    </div>
+    <div style="margin-bottom:16px;">
+      <input id="arch-search" type="text" placeholder="Search archaeology by keyword or site" style="width:70%; padding:8px; font-size:15px;">
+      <button onclick="searchArchaeology()" style="padding:8px 16px; margin-left:8px;">Search</button>
+    </div>
+    <div id="arch-content" style="background:white; padding:16px; border:1px solid #ddd; max-height:70vh; overflow:auto; line-height:1.6;">
+      <p>Loading archaeology entries…</p>
     </div>
   </div>
 
