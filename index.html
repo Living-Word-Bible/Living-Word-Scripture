@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Living Word Bible — Densified Text and Cross-References</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <meta name="description" content="Living Word Bible densified text in historical-grammatical register with progressive cross-references. Job as historical preface, full canon in LWB order.">
   <meta name="keywords" content="Living Word Bible, LWB, densified text, cross-references, Job, Genesis, progressive revelation, plenary">
   <meta property="og:title" content="Living Word Bible — Densified Text and Cross-References">
@@ -28,7 +32,7 @@
   <style>
     * { box-sizing: border-box; }
     body {
-      font-family: Georgia, "Times New Roman", serif;
+      font-family: "Source Serif 4", "Source Serif Pro", Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
       max-width: 920px;
       margin: 0 auto;
       padding: 24px 20px 60px;
@@ -60,15 +64,17 @@
       font-family: inherit;
     }
     button {
-      font-size: 15px;
-      padding: 10px 18px;
+      font-size: 14px;
+      padding: 8px 14px;
       background: #6b2424;
       color: white;
       border: none;
-      border-radius: 4px;
+      border-radius: 0;
       cursor: pointer;
-      margin-left: 8px;
+      margin-left: 6px;
       font-family: inherit;
+      font-weight: 500;
+      letter-spacing: 0.01em;
     }
     button:hover { background: #4a1818; }
     #result-count {
@@ -184,7 +190,7 @@
   </div>
 
   
-  <div class="controls-row" style="display:flex; flex-wrap:nowrap; gap:6px; align-items:center; margin:10px 0;">
+  <div class="controls-row" style="display:flex; flex-wrap:nowrap; gap:5px; align-items:center; margin:12px 0 8px;">
 <button onclick="openArchaeologyVolume()" style="background:#7f2d2d; color:white; font-size:13px; padding:6px 10px; border-radius:0; margin:0; white-space:nowrap;">Archaeology</button>
 <button onclick="openStudyVolume()" style="background:#2d5a7f; color:white; font-size:13px; padding:6px 10px; border-radius:0; margin:0; white-space:nowrap;">Cross References</button>
 <button onclick="window.open('resurrection.html','_blank')" style="background:#1a5a2d; color:white; font-size:13px; padding:6px 10px; border-radius:0; margin:0; white-space:nowrap;">Resurrection Proven</button>
@@ -205,10 +211,10 @@
   <div id="commentary-section" style="display:none; background:#fff; padding:20px; border:1px solid #ddd; margin-top:20px; white-space:pre-wrap; font-size:16px;"></div>
   <div style="margin:10px 0;">
       <span style="font-weight:bold; color:#6b2424;">Song of Solomon Commentary:</span>
-      <button onclick="showSSChapter(1)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:3px; cursor:pointer;">Ch 1</button> <button onclick="showSSChapter(2)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:3px; cursor:pointer;">Ch 2</button> <button onclick="showSSChapter(3)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:3px; cursor:pointer;">Ch 3</button> <button onclick="showSSChapter(4)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:3px; cursor:pointer;">Ch 4</button> <button onclick="showSSChapter(5)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:3px; cursor:pointer;">Ch 5</button> <button onclick="showSSChapter(6)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:3px; cursor:pointer;">Ch 6</button> <button onclick="showSSChapter(7)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:3px; cursor:pointer;">Ch 7</button> <button onclick="showSSChapter(8)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:3px; cursor:pointer;">Ch 8</button>
+      <button onclick="showSSChapter(1)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 1</button> <button onclick="showSSChapter(2)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 2</button> <button onclick="showSSChapter(3)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 3</button> <button onclick="showSSChapter(4)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 4</button> <button onclick="showSSChapter(5)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 5</button> <button onclick="showSSChapter(6)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 6</button> <button onclick="showSSChapter(7)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 7</button> <button onclick="showSSChapter(8)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 8</button>
     </div>
-  <button id="toggle-order" onclick="toggleOrder()" style="margin:10px 0 10px 10px; background:#7f2d2d; color:white; border:none; padding:8px 16px; cursor:pointer;">Show Distinct Book Order</button>
-  <button id="toggle-plenary" onclick="togglePlenary()" style="margin:10px 0 10px 10px; background:#7f2d2d; color:white; border:none; padding:8px 16px; cursor:pointer;">Show Progressive Plenary</button>
+  <button id="toggle-order" onclick="toggleOrder()" style="margin:10px 0 10px 10px; background:#7f2d2d; color:white; border:none; padding:8px 14px; border-radius:0; cursor:pointer;">Show Distinct Book Order</button>
+  <button id="toggle-plenary" onclick="togglePlenary()" style="margin:10px 0 10px 10px; background:#7f2d2d; color:white; border:none; padding:8px 14px; border-radius:0; cursor:pointer;">Show Progressive Plenary</button>
 
   <div id="order-section" style="display:none; background:#fff; padding:20px; border:1px solid #ddd; margin-top:20px; white-space:pre-wrap; font-size:16px;"></div>
   <div id="plenary-section" style="display:none; background:#fff; padding:20px; border:1px solid #ddd; margin-top:20px; white-space:pre-wrap; font-size:16px;"></div>
@@ -36591,30 +36597,30 @@ Living Word Bible / Living Word Scripture. All rights reserved.
     
     function showCrossRefsForVerse(ref) {
       const vol = document.getElementById('study-volume');
-      if (!vol) return;
-      vol.style.display = 'block';
-      // Parse "Book Chapter:Verse"
+      if (vol) vol.style.display = 'block';
       const m = ref.match(/^(.+?)\s+(\d+):(\d+)$/);
       const bookSel = document.getElementById('study-book');
       const chSel = document.getElementById('study-chapter');
       const vsSel = document.getElementById('study-verse');
       const kw = document.getElementById('study-keyword');
       if (kw) kw.value = '';
-      if (m) {
+      if (m && bookSel) {
         const bookName = m[1];
-        const ch = m[2];
-        const vs = m[3];
-        if (bookSel) {
-          const opt = Array.from(bookSel.options).find(o => o.text.toLowerCase() === bookName.toLowerCase());
-          if (opt) bookSel.value = opt.value;
+        const opt = Array.from(bookSel.options).find(o => o.text.toLowerCase() === bookName.toLowerCase());
+        if (opt) {
+          bookSel.value = opt.value;
+          updateStudyChapters();
+          if (chSel) {
+            chSel.value = m[2];
+            updateStudyVerses();
+            if (vsSel) vsSel.value = m[3];
+          }
         }
-        if (chSel) chSel.value = ch;
-        if (vsSel) vsSel.value = vs;
       }
       searchStudy();
       const ind = document.getElementById('crossref-indicator');
       if (ind) ind.style.display = 'block';
-      setTimeout(() => vol.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+      if (vol) vol.scrollIntoView({behavior:'smooth', block:'start'});
     }
 
     
@@ -37421,19 +37427,23 @@ Living Word Bible / Living Word Scripture. All rights reserved.
       const vsSel = document.getElementById('study-verse');
       const kw = document.getElementById('study-keyword');
       if (kw) kw.value = '';
-      if (m) {
+      if (m && bookSel) {
         const bookName = m[1];
-        if (bookSel) {
-          const opt = Array.from(bookSel.options).find(o => o.text.toLowerCase() === bookName.toLowerCase());
-          if (opt) bookSel.value = opt.value;
+        const opt = Array.from(bookSel.options).find(o => o.text.toLowerCase() === bookName.toLowerCase());
+        if (opt) {
+          bookSel.value = opt.value;
+          updateStudyChapters();
+          if (chSel) {
+            chSel.value = m[2];
+            updateStudyVerses();
+            if (vsSel) vsSel.value = m[3];
+          }
         }
-        if (chSel) chSel.value = m[2];
-        if (vsSel) vsSel.value = m[3];
       }
       searchStudy();
       const ind = document.getElementById('crossref-indicator');
       if (ind) ind.style.display = 'block';
-      vol.scrollIntoView({behavior:'smooth', block:'start'});
+      if (vol) vol.scrollIntoView({behavior:'smooth', block:'start'});
     }
 
     function toggleCrossRefs() {
