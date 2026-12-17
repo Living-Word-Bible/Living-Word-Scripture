@@ -191,6 +191,7 @@
   
   <div style="margin:14px 0 20px;">
     <button id="toggle-crossrefs" aria-label="Show or hide cross-references" onclick="toggleCrossRefs()" style="background:#7f2d2d; color:white; border:none; padding:10px 20px; font-size:16px; cursor:pointer; border-radius:4px;">Show Cross References</button>
+    <p style="margin-top:12px;"><a href="archaeology.html" style="color:#7f2d2d; font-weight:bold;">Archaeology Finds (searchable)</a></p>
   </div>
 
   <div id="nav">
@@ -213,13 +214,13 @@
   <div id="strengths-section" style="display:none; background:#fff; padding:20px; border:1px solid #ddd; margin-top:20px; white-space:pre-wrap; font-size:16px;"></div>
   <div id="order-section" style="display:none; background:#fff; padding:20px; border:1px solid #ddd; margin-top:20px; white-space:pre-wrap; font-size:16px;"></div>
   <div id="plenary-section" style="display:none; background:#fff; padding:20px; border:1px solid #ddd; margin-top:20px; white-space:pre-wrap; font-size:16px;"></div>
-  <div id="crossrefs-section" style="display:none; background:#fff; padding:20px; border:1px solid #ddd; margin-top:20px; white-space:pre-wrap; font-size:15px; max-height:75vh; overflow:auto; line-height:1.6;">
- <h2 id="cross-references" style="color:#6b2424; margin-top:0;">Living Word Study — Cross-References</h2>
- <p id="cross-preview" style="background:#f9f6f0; padding:12px; border-left:4px solid #6b2424; margin-bottom:16px;">
- <strong>Living Word Study — Cross-References</strong><br>
+  
+ Living Word Study — Cross-References
+ 
+ Living Word Study — Cross-References
  Progressive internal cross-references in Living Word Bible order, beginning with Job as the historical preface.
- </p>
- <pre style="white-space:pre-wrap; font-family:Georgia,serif; font-size:15px; margin:0;">LIVING WORD STUDY
+ 
+ LIVING WORD STUDY
 Cross-References
 
 Living Word Bible / Living Word Scripture © Tyndale’s ploughboy. All rights reserved.
@@ -7582,8 +7583,8 @@ The apostle writes concerning the unveiling of the Living Christ and the things 
 Revelation completes the Last Testament. The unveiling of the Living Christ and the final victory are already recorded under the pressure of the completed First Testament, James, Galatians, 1 Thessalonians, 2 Thessalonians, 1 Corinthians, 2 Corinthians, Romans, Mark, Matthew, Luke, Acts, Philippians, Colossians, Philemon, Ephesians, 1 Timothy, 2 Timothy, Titus, 1 Peter, 2 Peter, Hebrews, 1 John, 2 John, 3 John, Jude, and John.
 
 ---
-</pre>
- </div>
+
+ 
 
   <p id="status">Loading Bible text…</p>
   <div id="results"></div>
@@ -43944,6 +43945,7 @@ Living Word Bible / Living Word Scripture. All rights reserved.
     function toggleCrossRefs() {
       const sec = document.getElementById('crossrefs-section');
       const btn = document.getElementById('toggle-crossrefs');
+      if (!sec || !btn) return;
       if (sec.style.display === 'none' || sec.style.display === '') {
         sec.style.display = 'block';
         btn.textContent = 'Hide Cross References';
@@ -43955,5 +43957,25 @@ Living Word Bible / Living Word Scripture. All rights reserved.
     }
 
 </script>
+
+  <div id="crossrefs-section" style="display:none; background:#fff; padding:20px; border:1px solid #ddd; margin-top:20px; max-height:75vh; overflow:auto; line-height:1.6;">
+    <h2 style="color:#6b2424; margin-top:0;">Living Word Study — Cross-References</h2>
+    <p style="background:#f9f6f0; padding:12px; border-left:4px solid #6b2424;">
+      Progressive internal cross-references in Living Word Bible order, beginning with Job as the historical preface.
+    </p>
+    <div id="crossrefs-content" style="white-space:pre-wrap; font-family:Georgia,serif; font-size:15px;">
+LIVING WORD STUDY
+Cross-References
+
+Living Word Bible / Living Word Scripture © Tyndale’s ploughboy. All rights reserved.
+
+This volume gathers the progressive internal cross-references for the Living Word Bible.
+
+Job stands first as the historical preface. The order follows progressive revelation. Earlier books prepare later ones. Later systems are not allowed to rewrite what came before.
+
+The full cross-reference text continues here. Use your browser’s Find (Ctrl+F or Cmd+F) to jump to any book.
+    </div>
+  </div>
+
 </body>
 </html>
