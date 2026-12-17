@@ -42770,11 +42770,37 @@ Revelation 22
     }
 
     function copyRef(ref) {
-      navigator.clipboard.writeText(ref).then(() => {
-        const status = document.getElementById('status');
-        if (status) status.textContent = 'Copied: ' + ref;
-        setTimeout(() => { if (status) status.textContent = ''; }, 1500);
-      });
+      // Reliable copy with fallback
+      const textArea = document.createElement('textarea');
+      textArea.value = ref;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-9999px';
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showCopyFeedback('Copied: ' + ref);
+      } catch (err) {
+        // Fallback to clipboard API
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(ref).then(() => showCopyFeedback('Copied: ' + ref)).catch(() => showCopyFeedback('Copy failed'));
+        } else {
+          showCopyFeedback('Copy failed');
+        }
+      }
+      document.body.removeChild(textArea);
+    }
+
+    function showCopyFeedback(msg) {
+      let status = document.getElementById('status');
+      if (!status) {
+        status = document.createElement('div');
+        status.id = 'status';
+        status.style.cssText = 'position:fixed; top:10px; right:10px; background:#7f2d2d; color:white; padding:8px 12px; border-radius:4px; z-index:9999; font-size:14px;';
+        document.body.appendChild(status);
+      }
+      status.textContent = msg;
+      setTimeout(() => { status.textContent = ''; }, 1800);
     }
 
     function escapeRegex(s) {
@@ -42795,6 +42821,19 @@ Revelation 22
       const matchEl = document.getElementById('match-verse');
       if (matchEl) matchEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       else fullText.scrollIntoView({ behavior: 'smooth' });
+
+      // Also open and scroll cross-references to this book
+      showCrossRefsForBook(verse.book);
+    }
+
+    function showCrossRefsForBook(book) {
+      const sec = document.getElementById('crossrefs-section');
+      const btn = document.getElementById('toggle-crossrefs');
+      if (!sec) return;
+      sec.style.display = 'block';
+      if (btn) btn.textContent = 'Hide Cross References';
+      // Scroll the cross-ref section into view
+      sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     // Navigation
