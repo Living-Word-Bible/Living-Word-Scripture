@@ -164,15 +164,16 @@
   <h1>Living Word Bible — Search</h1>
   <div id="search-box"
   <p id="how-to" style="font-size:15px; color:#555; margin:8px 0 16px; line-height:1.5;">
-    Search any verse reference (e.g. Job 19:25) or keyword. 
-    Cross-references are embedded below and fully crawlable. 
-    Use the book selector to narrow results.
+    <strong>Primary search</strong> (below): find any verse by keyword, book, chapter, or verse — any combination.<br>
+    Example: keyword "seed" + book "Genesis" + chapter "3".<br>
+    <strong>Sequential reading</strong> (further down): use the book and chapter dropdowns to read a whole chapter in order.<br>
+    Check "Include Cross References" to load related verses below the main results.
   </p>
 >
-    <input type="text" id="query" placeholder="Search word or phrase…" onkeypress="if(event.key==='Enter') doSearch()" onkeydown="if(event.key==='Escape') clearSearch()">
-    <select id="book-filter" style="margin-left:8px; padding:8px; border:1px solid #ccc; border-radius:4px;">
-      <option value="">All Books</option>
-    </select>
+    <input type="text" id="query" placeholder="Keyword…" style="width:160px;" onkeypress="if(event.key==='Enter') doSearchAndMaybeCrossRefs()" onkeydown="if(event.key==='Escape') clearSearch()">
+    <input type="text" id="search-book" placeholder="Book" style="width:120px; margin-left:6px;" onkeypress="if(event.key==='Enter') doSearchAndMaybeCrossRefs()">
+    <input type="text" id="search-chapter" placeholder="Ch" style="width:50px; margin-left:6px;" onkeypress="if(event.key==='Enter') doSearchAndMaybeCrossRefs()">
+    <input type="text" id="search-verse" placeholder="Vs" style="width:50px; margin-left:6px;" onkeypress="if(event.key==='Enter') doSearchAndMaybeCrossRefs()">
     <label style="margin-left:12px; font-size:14px;"><input type="checkbox" id="exact"> Exact phrase</label>
     <label style="margin-left:12px; font-size:14px;"><input type="checkbox" id="include-crossrefs"> Include Cross References</label>
     <button onclick="doSearchAndMaybeCrossRefs()" aria-label="Search verses">Search</button>
@@ -185,6 +186,9 @@
 <button onclick="openArchaeologyVolume()" style="background:#7f2d2d; color:white;">Open Archaeology</button>
   </div>
 
+  <div style="margin:16px 0 6px; font-size:14px; color:#555;">
+    <strong>Sequential chapter reading</strong> — select a book and chapter to read in order:
+  </div>
   <div id="nav">
     <select id="book-select"><option value="">Select Book</option></select>
     <select id="chapter-select"><option value="">Select Chapter</option></select>
@@ -210,6 +214,9 @@
 
 <p id="status">Loading Bible text…</p>
   <div id="results"></div>
+  <div id="crossref-indicator" style="display:none; margin:12px 0; padding:10px 14px; background:#f4efe6; border-left:4px solid #7f2d2d;">
+    Cross-references loaded below. <a href="#study-volume" style="color:#7f2d2d; font-weight:bold;">Jump to cross-references →</a>
+  </div>
   <div id="full-text"></div>
 
   <script>
@@ -35293,13 +35300,20 @@ Revelation 22
 
     function clearSearch() {
       document.getElementById('query').value = '';
+      const sb = document.getElementById('search-book'); if (sb) sb.value = '';
+      const sc = document.getElementById('search-chapter'); if (sc) sc.value = '';
+      const sv = document.getElementById('search-verse'); if (sv) sv.value = '';
       document.getElementById('results').innerHTML = '';
       document.getElementById('result-count').textContent = '';
       document.getElementById('full-text').style.display = 'none';
+      const ind = document.getElementById('crossref-indicator'); if (ind) ind.style.display = 'none';
     }
 
     function doSearch() {
-      const q = document.getElementById('query').value.trim();
+      const q = (document.getElementById('query').value || '').trim();
+      const bookIn = (document.getElementById('search-book') ? document.getElementById('search-book').value : '').trim();
+      const chIn = (document.getElementById('search-chapter') ? document.getElementById('search-chapter').value : '').trim();
+      const vsIn = (document.getElementById('search-verse') ? document.getElementById('search-verse').value : '').trim();
       const exact = document.getElementById('exact').checked;
       const resultsDiv = document.getElementById('results');
       const countSpan = document.getElementById('result-count');
@@ -35307,7 +35321,7 @@ Revelation 22
       fullText.style.display = 'none';
       resultsDiv.innerHTML = '';
 
-      if (!q) {
+      if (!q && !bookIn && !chIn && !vsIn) {
         countSpan.textContent = '';
         return;
       }
@@ -35317,28 +35331,23 @@ Revelation 22
       }
 
       const lowerQ = q.toLowerCase().replace(/\s+/g, ' ').trim();
-      const bookFilter = document.getElementById('book-filter').value;
       
-      // Prioritize exact reference match (e.g. "Job 1:1" or "job 1:1")
-      const exactRefMatches = verses.filter(v => {
-        if (bookFilter && v.book !== bookFilter) return false;
-        return v.ref.toLowerCase() === lowerQ || v.ref.toLowerCase().replace(/\s+/g, '') === lowerQ.replace(/\s+/g, '');
-      });
-      
-      let matches;
-      if (exactRefMatches.length > 0) {
-        matches = exactRefMatches;
-      } else {
-        matches = verses.filter(v => {
-          if (bookFilter && v.book !== bookFilter) return false;
+      // Build reference filter from book/chapter/verse fields
+      const matches = verses.filter(v => {
+        if (bookIn && !v.book.toLowerCase().includes(bookIn.toLowerCase())) return false;
+        if (chIn && String(v.chapter) !== chIn) return false;
+        if (vsIn && String(v.verse) !== vsIn) return false;
+        if (lowerQ) {
           const text = v.text.toLowerCase();
           if (exact) {
-            return text.includes(lowerQ);
+            if (!text.includes(lowerQ)) return false;
+          } else {
+            const words = lowerQ.split(/\s+/).filter(w => w);
+            if (!words.every(w => text.includes(w))) return false;
           }
-          const words = lowerQ.split(/\s+/).filter(w => w);
-          return words.every(w => text.includes(w));
-        });
-      }
+        }
+        return true;
+      });
 
       countSpan.textContent = `${matches.length} result${matches.length === 1 ? '' : 's'}`;
 
@@ -36669,8 +36678,10 @@ Living Word Bible / Living Word Scripture. All rights reserved.
       if (vol) vol.style.display = 'none';
     }
     function clearStudySearch() {
-      document.getElementById('study-search').value = '';
-      document.getElementById('study-book').value = '';
+      const sk = document.getElementById('study-keyword'); if (sk) sk.value = '';
+      const sb = document.getElementById('study-book'); if (sb) sb.value = '';
+      const sc = document.getElementById('study-chapter'); if (sc) sc.value = '';
+      const sv = document.getElementById('study-verse'); if (sv) sv.value = '';
       document.getElementById('study-results').innerHTML = '<p>Search by book, keyword, or reference. Results stay limited to matching passages.</p>';
     }
     const CROSS_REFS = {
@@ -37251,54 +37262,61 @@ Living Word Bible / Living Word Scripture. All rights reserved.
       const include = document.getElementById('include-crossrefs');
       if (include && include.checked) {
         const q = (document.getElementById('query').value || '').trim();
-        if (q) {
+        const book = (document.getElementById('search-book') ? document.getElementById('search-book').value : '').trim();
+        const ch = (document.getElementById('search-chapter') ? document.getElementById('search-chapter').value : '').trim();
+        const vs = (document.getElementById('search-verse') ? document.getElementById('search-verse').value : '').trim();
+        if (q || book || ch || vs) {
           const vol = document.getElementById('study-volume');
           if (vol) vol.style.display = 'block';
-          const studySearch = document.getElementById('study-search');
-          if (studySearch) studySearch.value = q;
+          const sk = document.getElementById('study-keyword'); if (sk) sk.value = q;
+          const sb = document.getElementById('study-book'); if (sb) sb.value = book;
+          const sc = document.getElementById('study-chapter'); if (sc) sc.value = ch;
+          const sv = document.getElementById('study-verse'); if (sv) sv.value = vs;
           searchStudy();
-          setTimeout(() => {
-            vol.scrollIntoView({behavior:'smooth', block:'start'});
-          }, 300);
+          const ind = document.getElementById('crossref-indicator');
+          if (ind) ind.style.display = 'block';
+          // Do not auto-scroll — keep primary search results in view
         }
       }
     }
 
     function searchStudy() {
-      const q = (document.getElementById('study-search').value || '').trim();
-      const book = (document.getElementById('study-book').value || '').trim();
+      const q = (document.getElementById('study-keyword') ? document.getElementById('study-keyword').value : '').trim();
+      const book = (document.getElementById('study-book') ? document.getElementById('study-book').value : '').trim();
+      const ch = (document.getElementById('study-chapter') ? document.getElementById('study-chapter').value : '').trim();
+      const vs = (document.getElementById('study-verse') ? document.getElementById('study-verse').value : '').trim();
       const results = document.getElementById('study-results');
       const full = document.getElementById('study-full');
       full.style.display = 'none';
       results.style.display = 'block';
 
-      // Normalize query for verse lookup
-      let lookup = q;
-      if (book && q) lookup = book + ' ' + q;
-      else if (book) lookup = book;
+      // Build exact reference if book + chapter + verse given
+      let exactKey = '';
+      if (book && ch && vs) exactKey = book + ' ' + ch + ':' + vs;
+      else if (book && ch) exactKey = book + ' ' + ch;
 
-      // Try exact verse match first
-      const exact = CROSS_REFS[lookup] || CROSS_REFS[q];
-      if (exact) {
-        const list = exact.map(r => '<div style="margin:4px 0; padding:6px; background:#fff; border-left:3px solid #7f2d2d;">' + r + '</div>').join('');
-        results.innerHTML = '<p style="color:#666; font-size:14px;">Cross-references for <strong>' + (lookup || q) + '</strong>:</p>' + list;
+      if (exactKey && CROSS_REFS[exactKey]) {
+        const list = CROSS_REFS[exactKey].map(r => '<div style="margin:4px 0; padding:6px; background:#fff; border-left:3px solid #7f2d2d;">' + r + '</div>').join('');
+        results.innerHTML = '<p style="color:#666; font-size:14px;">Cross-references for <strong>' + exactKey + '</strong>:</p>' + list;
         return;
       }
 
-      // Fallback: keyword / partial match across the map and the full text
+      // Fallback: filter by any combination of fields
       const matches = [];
       const lowerQ = q.toLowerCase();
       const lowerBook = book.toLowerCase();
       for (const [verse, refs] of Object.entries(CROSS_REFS)) {
         const verseLower = verse.toLowerCase();
         const bookOk = !book || verseLower.startsWith(lowerBook);
+        const chOk = !ch || verse.includes(' ' + ch + ':') || verse.includes(' ' + ch + ' ');
+        const vsOk = !vs || verse.endsWith(':' + vs);
         const qOk = !q || verseLower.includes(lowerQ) || refs.some(r => r.toLowerCase().includes(lowerQ));
-        if (bookOk && qOk) {
+        if (bookOk && chOk && vsOk && qOk) {
           matches.push({verse, refs});
         }
       }
       if (matches.length === 0) {
-        results.innerHTML = '<p>No cross-references found for that book, chapter, or verse.</p>';
+        results.innerHTML = '<p>No cross-references found.</p>';
         return;
       }
       const shown = matches.slice(0, 40);
@@ -37361,20 +37379,10 @@ Living Word Bible / Living Word Scripture. All rights reserved.
       <button onclick="closeStudyVolume()" style="background:#555; color:white; border:none; padding:6px 12px; cursor:pointer;">Close</button>
     </div>
     <div style="margin-bottom:16px;">
-      <select id="study-book" style="padding:8px; font-size:15px; margin-right:8px;">
-        <option value="">All books</option>
-        <option>Job</option><option>Genesis</option><option>Exodus</option><option>Leviticus</option><option>Numbers</option><option>Deuteronomy</option>
-        <option>Joshua</option><option>Judges</option><option>Ruth</option><option>1 Samuel</option><option>2 Samuel</option><option>1 Kings</option><option>2 Kings</option>
-        <option>1 Chronicles</option><option>2 Chronicles</option><option>Ezra</option><option>Nehemiah</option><option>Esther</option><option>Psalm</option>
-        <option>Song of Solomon</option><option>Proverbs</option><option>Ecclesiastes</option><option>Isaiah</option><option>Jeremiah</option><option>Lamentations</option>
-        <option>Ezekiel</option><option>Daniel</option><option>Hosea</option><option>Joel</option><option>Amos</option><option>Obadiah</option><option>Jonah</option>
-        <option>Micah</option><option>Nahum</option><option>Habakkuk</option><option>Zephaniah</option><option>Haggai</option><option>Zechariah</option><option>Malachi</option>
-        <option>James</option><option>1 Peter</option><option>2 Peter</option><option>1 John</option><option>Galatians</option><option>1 Thessalonians</option><option>2 Thessalonians</option>
-        <option>1 Corinthians</option><option>2 Corinthians</option><option>Romans</option><option>Mark</option><option>Matthew</option><option>Luke</option><option>Acts</option>
-        <option>Philippians</option><option>Colossians</option><option>Philemon</option><option>Ephesians</option><option>1 Timothy</option><option>2 Timothy</option><option>Titus</option>
-        <option>Hebrews</option><option>2 John</option><option>3 John</option><option>Jude</option><option>John</option><option>Revelation</option>
-      </select>
-      <input id="study-search" type="text" placeholder="Keyword or reference (e.g. covenant, seed, Job 19)" style="width:50%; padding:8px; font-size:15px;">
+      <input id="study-keyword" type="text" placeholder="Keyword…" style="width:140px; padding:8px; font-size:15px;">
+      <input id="study-book" type="text" placeholder="Book" style="width:110px; padding:8px; font-size:15px; margin-left:6px;">
+      <input id="study-chapter" type="text" placeholder="Ch" style="width:50px; padding:8px; font-size:15px; margin-left:6px;">
+      <input id="study-verse" type="text" placeholder="Vs" style="width:50px; padding:8px; font-size:15px; margin-left:6px;">
       <button onclick="searchStudy()" style="padding:8px 16px; margin-left:8px;">Search</button>
       <button onclick="clearStudySearch()" style="padding:8px 12px; margin-left:4px; background:#555; color:white; border:none;">Clear</button>
     </div>
