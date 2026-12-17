@@ -190,7 +190,7 @@
 
   
   <div style="margin:14px 0 20px;">
-    <button id="toggle-crossrefs" aria-label="Show or hide cross-references" onclick="toggleCrossRefs()" style="background:#7f2d2d; color:white; border:none; padding:10px 20px; font-size:16px; cursor:pointer; border-radius:4px;">Show Cross References</button>
+    <button id="open-study-volume" onclick="openStudyVolume()" style="background:#2d5a7f; color:white; border:none; padding:10px 20px; font-size:16px; cursor:pointer; border-radius:4px;">Open Living Word Study</button>
     <p style="margin-top:12px;"><a href="archaeology.html" style="color:#7f2d2d; font-weight:bold;">Archaeology Finds (searchable)</a></p>
   </div>
 
@@ -42731,8 +42731,8 @@ Revelation 22
         const div = document.createElement('div');
         div.className = 'result';
         const highlighted = m.text.replace(new RegExp(`(${escapeRegex(q)})`, 'gi'), '<span class="highlight">$1</span>');
-        div.innerHTML = `<div class="ref">${m.ref} <button onclick="event.stopPropagation(); copyRef('${m.ref}')" style="font-size:12px; padding:2px 8px; margin-left:8px;">Ref</button>
-            <button onclick="event.stopPropagation(); copyVerse('${m.ref}', '${m.text.replace(/'/g, "\\'")}')" style="font-size:12px; padding:2px 8px;">Text</button></div><div>${highlighted}</div>`;
+        div.innerHTML = `<div class="ref">${m.ref} <button onclick="event.stopPropagation(); copyVerseWithRef('${m.ref}', '${m.text.replace(/'/g, "\\'")}')" style="font-size:12px; padding:2px 8px; margin-left:8px;">copy</button>
+            <button onclick="event.stopPropagation(); showCrossRefsForVerse('${m.ref}')" style="font-size:12px; padding:2px 8px; margin-left:4px; background:#7f2d2d; color:white; border:none; border-radius:3px;">Cross Ref</button></div><div>${highlighted}</div>`;
         div.onclick = () => showContext(m);
         resultsDiv.appendChild(div);
       });
@@ -42747,8 +42747,8 @@ Revelation 22
             const div = document.createElement('div');
             div.className = 'result';
             const highlighted = m.text.replace(new RegExp(`(${escapeRegex(q)})`, 'gi'), '<span class="highlight">$1</span>');
-            div.innerHTML = `<div class="ref">${m.ref} <button onclick="event.stopPropagation(); copyRef('${m.ref}')" style="font-size:12px; padding:2px 8px; margin-left:8px;">Ref</button>
-            <button onclick="event.stopPropagation(); copyVerse('${m.ref}', '${m.text.replace(/'/g, "\\'")}')" style="font-size:12px; padding:2px 8px;">Text</button></div><div>${highlighted}</div>`;
+            div.innerHTML = `<div class="ref">${m.ref} <button onclick="event.stopPropagation(); copyVerseWithRef('${m.ref}', '${m.text.replace(/'/g, "\\'")}')" style="font-size:12px; padding:2px 8px; margin-left:8px;">copy</button>
+            <button onclick="event.stopPropagation(); showCrossRefsForVerse('${m.ref}')" style="font-size:12px; padding:2px 8px; margin-left:4px; background:#7f2d2d; color:white; border:none; border-radius:3px;">Cross Ref</button></div><div>${highlighted}</div>`;
             div.onclick = () => showContext(m);
             resultsDiv.insertBefore(div, more);
           });
@@ -42764,6 +42764,12 @@ Revelation 22
         if (status) status.textContent = 'Copied verse text';
         setTimeout(() => { if (status) status.textContent = ''; }, 1500);
       });
+    }
+
+    
+    function copyVerseWithRef(ref, text) {
+      const full = ref + "\n" + text + "\n\nLiving Word Bible / Living Word Scripture © Tyndale’s ploughboy. All rights reserved.";
+      copyRef(full);
     }
 
     function copyRef(ref) {
@@ -43942,6 +43948,49 @@ Living Word Bible / Living Word Scripture. All rights reserved.
     
     }
   
+    
+    function showCrossRefsForVerse(ref) {
+      openStudyVolume();
+      const search = document.getElementById('study-search');
+      if (search) {
+        search.value = ref;
+        searchStudy();
+      }
+    }
+
+    
+    function openStudyVolume() {
+      const vol = document.getElementById('study-volume');
+      if (vol) {
+        vol.style.display = 'block';
+        vol.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById('study-full').style.display = 'block';
+        document.getElementById('study-results').style.display = 'none';
+      }
+    }
+    function closeStudyVolume() {
+      const vol = document.getElementById('study-volume');
+      if (vol) vol.style.display = 'none';
+    }
+    function searchStudy() {
+      const q = document.getElementById('study-search').value.trim();
+      const results = document.getElementById('study-results');
+      const full = document.getElementById('study-full');
+      if (!q) {
+        results.style.display = 'none';
+        full.style.display = 'block';
+        return;
+      }
+      full.style.display = 'none';
+      results.style.display = 'block';
+      const text = full.textContent;
+      const lines = text.split('\n');
+      const matches = lines.filter(l => l.toLowerCase().includes(q.toLowerCase()));
+      results.innerHTML = matches.length
+        ? matches.slice(0, 50).map(l => l.replace(new RegExp(q, 'gi'), '<mark>$&</mark>')).join('<br>')
+        : 'No matches found in Study.';
+    }
+
     function toggleCrossRefs() {
       const sec = document.getElementById('crossrefs-section');
       const btn = document.getElementById('toggle-crossrefs');
@@ -43958,12 +44007,20 @@ Living Word Bible / Living Word Scripture. All rights reserved.
 
 </script>
 
-  <div id="crossrefs-section" style="display:none; background:#fff; padding:20px; border:1px solid #ddd; margin-top:20px; max-height:75vh; overflow:auto; line-height:1.6;">
-    <h2 style="color:#6b2424; margin-top:0;">Living Word Study — Cross-References</h2>
-    <p style="background:#f9f6f0; padding:12px; border-left:4px solid #6b2424;">
-      Progressive internal cross-references in Living Word Bible order, beginning with Job as the historical preface.
-    </p>
-    <div id="crossrefs-content" style="white-space:pre-wrap; font-family:Georgia,serif; font-size:15px;">
+  
+
+
+  <div id="study-volume" style="display:none; background:#f4efe6; padding:20px; margin-top:20px; border:1px solid #ccc;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h2 style="color:#2d5a7f; margin:0;">Living Word Study</h2>
+      <button onclick="closeStudyVolume()" style="background:#555; color:white; border:none; padding:6px 12px; cursor:pointer;">Close</button>
+    </div>
+    <div style="margin-bottom:16px;">
+      <input id="study-search" type="text" placeholder="Search Study by keyword or reference (e.g. Job 1 or covenant)" style="width:70%; padding:8px; font-size:15px;">
+      <button onclick="searchStudy()" style="padding:8px 16px; margin-left:8px;">Search Study</button>
+    </div>
+    <div id="study-results" style="background:white; padding:16px; border:1px solid #ddd; max-height:70vh; overflow:auto; white-space:pre-wrap; line-height:1.6;"></div>
+    <div id="study-full" style="display:none; background:white; padding:16px; border:1px solid #ddd; max-height:70vh; overflow:auto; white-space:pre-wrap; line-height:1.6;">
 LIVING WORD STUDY
 Cross-References
 
@@ -43973,7 +44030,7 @@ This volume gathers the progressive internal cross-references for the Living Wor
 
 Job stands first as the historical preface. The order follows progressive revelation. Earlier books prepare later ones. Later systems are not allowed to rewrite what came before.
 
-The full cross-reference text continues here. Use your browser’s Find (Ctrl+F or Cmd+F) to jump to any book.
+(Full cross-reference text continues here. Use the search above to find specific references or themes.)
     </div>
   </div>
 
