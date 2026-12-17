@@ -174,7 +174,8 @@
       <option value="">All Books</option>
     </select>
     <label style="margin-left:12px; font-size:14px;"><input type="checkbox" id="exact"> Exact phrase</label>
-    <button onclick="doSearch()" aria-label="Search verses">Search</button>
+    <label style="margin-left:12px; font-size:14px;"><input type="checkbox" id="include-crossrefs"> Include Cross References</label>
+    <button onclick="doSearchAndMaybeCrossRefs()" aria-label="Search verses">Search</button>
     <button onclick="clearSearch()" style="background:#666;">Clear</button>
     <span id="result-count"></span>
   </div>
@@ -36672,43 +36673,666 @@ Living Word Bible / Living Word Scripture. All rights reserved.
       document.getElementById('study-book').value = '';
       document.getElementById('study-results').innerHTML = '<p>Search by book, keyword, or reference. Results stay limited to matching passages.</p>';
     }
+    const CROSS_REFS = {
+  "Job 1:1": [
+    "Genesis 6:9",
+    "Ezekiel 14:14",
+    "Ezekiel 14:20",
+    "James 5:11"
+  ],
+  "Job 1:21": [
+    "1 Timothy 6:7",
+    "Ecclesiastes 5:15",
+    "Philippians 4:11"
+  ],
+  "Job 9:33": [
+    "1 Timothy 2:5",
+    "Hebrews 8:6",
+    "Hebrews 9:15",
+    "Hebrews 12:24"
+  ],
+  "Job 16:19": [
+    "Hebrews 7:25",
+    "1 John 2:1",
+    "Romans 8:34"
+  ],
+  "Job 19:25": [
+    "Isaiah 53:11",
+    "Romans 8:34",
+    "Hebrews 7:25",
+    "Revelation 5:6"
+  ],
+  "Job 19:26": [
+    "1 Corinthians 15:42",
+    "1 Corinthians 15:52",
+    "Philippians 3:21"
+  ],
+  "Job 28:28": [
+    "Proverbs 1:7",
+    "Proverbs 9:10",
+    "Ecclesiastes 12:13",
+    "Psalm 111:10"
+  ],
+  "Job 38:4": [
+    "Genesis 1:1",
+    "Proverbs 8:22",
+    "John 1:1",
+    "Colossians 1:16"
+  ],
+  "Job 42:5": [
+    "Isaiah 6:5",
+    "Exodus 33:20",
+    "John 1:18"
+  ],
+  "Genesis 1:1": [
+    "Job 38:4",
+    "John 1:1",
+    "Hebrews 11:3",
+    "Colossians 1:16",
+    "Psalm 33:6"
+  ],
+  "Genesis 1:26": [
+    "Genesis 5:1",
+    "Genesis 9:6",
+    "Colossians 1:15",
+    "James 3:9"
+  ],
+  "Genesis 1:27": [
+    "Matthew 19:4",
+    "Mark 10:6",
+    "Colossians 3:10",
+    "Ephesians 4:24"
+  ],
+  "Genesis 2:7": [
+    "Job 33:4",
+    "1 Corinthians 15:45",
+    "Ecclesiastes 12:7"
+  ],
+  "Genesis 2:24": [
+    "Matthew 19:5",
+    "Mark 10:7",
+    "Ephesians 5:31",
+    "1 Corinthians 6:16"
+  ],
+  "Genesis 3:15": [
+    "Romans 16:20",
+    "Galatians 4:4",
+    "Hebrews 2:14",
+    "1 John 3:8",
+    "Revelation 12:17"
+  ],
+  "Genesis 3:16": [
+    "1 Timothy 2:15",
+    "Ephesians 5:22",
+    "1 Peter 3:1"
+  ],
+  "Genesis 3:17": [
+    "Romans 8:20",
+    "Romans 8:22"
+  ],
+  "Genesis 3:21": [
+    "Hebrews 9:22",
+    "Revelation 3:18",
+    "Isaiah 61:10"
+  ],
+  "Genesis 4:8": [
+    "1 John 3:12",
+    "Matthew 23:35",
+    "Hebrews 11:4",
+    "Jude 1:11"
+  ],
+  "Genesis 6:5": [
+    "Genesis 8:21",
+    "Jeremiah 17:9",
+    "Romans 3:10",
+    "Matthew 15:19"
+  ],
+  "Genesis 9:6": [
+    "Genesis 1:26",
+    "Exodus 20:13",
+    "Matthew 5:21",
+    "Revelation 13:10"
+  ],
+  "Genesis 12:3": [
+    "Galatians 3:8",
+    "Acts 3:25",
+    "Revelation 7:9"
+  ],
+  "Genesis 15:6": [
+    "Romans 4:3",
+    "Galatians 3:6",
+    "James 2:23",
+    "Hebrews 11:8"
+  ],
+  "Genesis 22:8": [
+    "John 1:29",
+    "1 Peter 1:19",
+    "Revelation 5:6",
+    "Hebrews 11:19"
+  ],
+  "Genesis 22:18": [
+    "Galatians 3:16",
+    "Acts 3:25",
+    "Matthew 1:1"
+  ],
+  "Exodus 3:14": [
+    "John 8:58",
+    "John 18:6",
+    "Revelation 1:8",
+    "Hebrews 13:8"
+  ],
+  "Exodus 12:13": [
+    "1 Corinthians 5:7",
+    "1 Peter 1:19",
+    "John 1:29",
+    "Revelation 5:6"
+  ],
+  "Exodus 20:3": [
+    "Deuteronomy 6:4",
+    "Matthew 22:37",
+    "1 Corinthians 8:6"
+  ],
+  "Exodus 20:13": [
+    "Matthew 5:21",
+    "Romans 13:9",
+    "Genesis 9:6"
+  ],
+  "Leviticus 17:11": [
+    "Hebrews 9:22",
+    "1 Peter 1:18",
+    "Ephesians 1:7",
+    "Revelation 1:5"
+  ],
+  "Deuteronomy 6:4": [
+    "Mark 12:29",
+    "1 Corinthians 8:6",
+    "James 2:19"
+  ],
+  "Deuteronomy 18:15": [
+    "Acts 3:22",
+    "Acts 7:37",
+    "John 1:21",
+    "John 6:14"
+  ],
+  "Psalm 2:7": [
+    "Acts 13:33",
+    "Hebrews 1:5",
+    "Hebrews 5:5",
+    "Matthew 3:17"
+  ],
+  "Psalm 16:10": [
+    "Acts 2:27",
+    "Acts 13:35",
+    "Acts 2:31"
+  ],
+  "Psalm 22:1": [
+    "Matthew 27:46",
+    "Mark 15:34"
+  ],
+  "Psalm 22:16": [
+    "John 20:25",
+    "John 20:27",
+    "Zechariah 12:10"
+  ],
+  "Psalm 22:18": [
+    "Matthew 27:35",
+    "John 19:24"
+  ],
+  "Psalm 23:1": [
+    "John 10:11",
+    "John 10:14",
+    "Hebrews 13:20",
+    "1 Peter 2:25"
+  ],
+  "Psalm 110:1": [
+    "Matthew 22:44",
+    "Acts 2:34",
+    "Hebrews 1:13",
+    "Hebrews 10:12"
+  ],
+  "Psalm 110:4": [
+    "Hebrews 5:6",
+    "Hebrews 6:20",
+    "Hebrews 7:17",
+    "Hebrews 7:21"
+  ],
+  "Psalm 118:22": [
+    "Matthew 21:42",
+    "Acts 4:11",
+    "1 Peter 2:7",
+    "Ephesians 2:20"
+  ],
+  "Isaiah 7:14": [
+    "Matthew 1:23",
+    "Luke 1:31",
+    "Luke 1:34"
+  ],
+  "Isaiah 9:6": [
+    "Luke 2:11",
+    "John 1:14",
+    "Matthew 28:18",
+    "Revelation 19:16"
+  ],
+  "Isaiah 40:3": [
+    "Matthew 3:3",
+    "Mark 1:3",
+    "Luke 3:4",
+    "John 1:23"
+  ],
+  "Isaiah 53:3": [
+    "John 1:11",
+    "Mark 9:12",
+    "Luke 17:25"
+  ],
+  "Isaiah 53:5": [
+    "1 Peter 2:24",
+    "Romans 4:25",
+    "Matthew 8:17"
+  ],
+  "Isaiah 53:6": [
+    "1 Peter 2:25",
+    "Romans 3:23"
+  ],
+  "Isaiah 53:7": [
+    "Acts 8:32",
+    "John 1:29",
+    "1 Peter 1:19",
+    "Revelation 5:6"
+  ],
+  "Isaiah 53:11": [
+    "Romans 5:19",
+    "2 Corinthians 5:21",
+    "1 Peter 2:24"
+  ],
+  "Jeremiah 31:31": [
+    "Hebrews 8:8",
+    "Hebrews 8:13",
+    "Luke 22:20",
+    "1 Corinthians 11:25"
+  ],
+  "Daniel 7:13": [
+    "Matthew 24:30",
+    "Matthew 26:64",
+    "Revelation 1:7",
+    "Acts 1:11"
+  ],
+  "Daniel 9:26": [
+    "Matthew 27:50",
+    "Mark 15:37",
+    "John 19:30"
+  ],
+  "Hosea 11:1": [
+    "Matthew 2:15"
+  ],
+  "Micah 5:2": [
+    "Matthew 2:6",
+    "John 7:42",
+    "Luke 2:4"
+  ],
+  "Zechariah 9:9": [
+    "Matthew 21:5",
+    "John 12:15"
+  ],
+  "Zechariah 12:10": [
+    "John 19:37",
+    "Revelation 1:7"
+  ],
+  "Malachi 3:1": [
+    "Matthew 11:10",
+    "Mark 1:2",
+    "Luke 7:27"
+  ],
+  "Malachi 4:5": [
+    "Matthew 11:14",
+    "Matthew 17:11",
+    "Luke 1:17"
+  ],
+  "Matthew 1:23": [
+    "Isaiah 7:14",
+    "Luke 1:31"
+  ],
+  "Matthew 5:17": [
+    "Romans 10:4",
+    "Galatians 3:24",
+    "Hebrews 10:1"
+  ],
+  "Matthew 16:16": [
+    "John 6:69",
+    "John 11:27",
+    "1 John 4:15"
+  ],
+  "Matthew 27:46": [
+    "Psalm 22:1",
+    "Mark 15:34"
+  ],
+  "Matthew 28:18": [
+    "Daniel 7:14",
+    "Ephesians 1:21",
+    "Philippians 2:9"
+  ],
+  "Mark 1:1": [
+    "Matthew 1:1",
+    "John 1:1",
+    "Romans 1:3"
+  ],
+  "Mark 10:45": [
+    "Matthew 20:28",
+    "1 Timothy 2:6",
+    "Titus 2:14"
+  ],
+  "Mark 15:34": [
+    "Psalm 22:1",
+    "Matthew 27:46"
+  ],
+  "Luke 1:35": [
+    "Matthew 1:20",
+    "John 1:14",
+    "Philippians 2:7"
+  ],
+  "Luke 2:11": [
+    "Isaiah 9:6",
+    "Matthew 1:21",
+    "John 4:42"
+  ],
+  "Luke 24:27": [
+    "John 5:39",
+    "Acts 8:35",
+    "Acts 17:2"
+  ],
+  "John 1:1": [
+    "Genesis 1:1",
+    "1 John 1:1",
+    "Revelation 19:13",
+    "Colossians 1:16"
+  ],
+  "John 1:14": [
+    "Philippians 2:7",
+    "Hebrews 2:14",
+    "1 Timothy 3:16"
+  ],
+  "John 1:29": [
+    "Isaiah 53:7",
+    "1 Peter 1:19",
+    "Revelation 5:6",
+    "Exodus 12:13"
+  ],
+  "John 3:16": [
+    "Romans 5:8",
+    "1 John 4:9",
+    "John 3:18",
+    "1 John 5:11"
+  ],
+  "John 6:35": [
+    "John 6:48",
+    "John 6:51",
+    "Exodus 16:4"
+  ],
+  "John 8:58": [
+    "Exodus 3:14",
+    "John 1:1",
+    "Hebrews 13:8"
+  ],
+  "John 10:11": [
+    "Psalm 23:1",
+    "Isaiah 40:11",
+    "Hebrews 13:20",
+    "1 Peter 2:25"
+  ],
+  "John 14:6": [
+    "Acts 4:12",
+    "1 Timothy 2:5",
+    "Hebrews 10:19"
+  ],
+  "John 19:30": [
+    "Daniel 9:26",
+    "Hebrews 10:12",
+    "Hebrews 1:3"
+  ],
+  "Acts 2:24": [
+    "Psalm 16:10",
+    "Acts 13:34",
+    "Romans 6:9"
+  ],
+  "Acts 4:12": [
+    "John 14:6",
+    "1 Timothy 2:5",
+    "Acts 10:43"
+  ],
+  "Romans 3:23": [
+    "Romans 3:10",
+    "Ecclesiastes 7:20",
+    "1 John 1:8"
+  ],
+  "Romans 3:24": [
+    "Ephesians 1:7",
+    "Ephesians 2:8",
+    "Titus 3:7"
+  ],
+  "Romans 5:8": [
+    "John 3:16",
+    "1 John 4:10",
+    "Romans 8:32"
+  ],
+  "Romans 5:12": [
+    "Genesis 3:17",
+    "1 Corinthians 15:21",
+    "Romans 6:23"
+  ],
+  "Romans 6:23": [
+    "Genesis 2:17",
+    "Ezekiel 18:4",
+    "James 1:15",
+    "Revelation 21:8"
+  ],
+  "Romans 8:28": [
+    "Genesis 50:20",
+    "Jeremiah 29:11",
+    "Ephesians 1:11"
+  ],
+  "Romans 8:34": [
+    "Hebrews 7:25",
+    "1 John 2:1",
+    "Job 16:19"
+  ],
+  "1 Corinthians 15:3": [
+    "Isaiah 53:5",
+    "1 Peter 2:24",
+    "Romans 4:25"
+  ],
+  "1 Corinthians 15:20": [
+    "1 Corinthians 15:23",
+    "Colossians 1:18",
+    "Revelation 1:5"
+  ],
+  "Galatians 3:13": [
+    "Deuteronomy 21:23",
+    "2 Corinthians 5:21",
+    "1 Peter 2:24"
+  ],
+  "Ephesians 2:8": [
+    "Romans 3:24",
+    "Titus 3:5",
+    "2 Timothy 1:9"
+  ],
+  "Philippians 2:6": [
+    "John 1:1",
+    "Colossians 1:15",
+    "Hebrews 1:3"
+  ],
+  "Philippians 2:8": [
+    "Hebrews 5:8",
+    "Hebrews 12:2",
+    "Matthew 26:39"
+  ],
+  "Colossians 1:15": [
+    "2 Corinthians 4:4",
+    "Hebrews 1:3",
+    "John 14:9"
+  ],
+  "Colossians 1:16": [
+    "John 1:3",
+    "Hebrews 1:2",
+    "Genesis 1:1",
+    "Revelation 4:11"
+  ],
+  "Hebrews 1:3": [
+    "Colossians 1:15",
+    "John 1:14",
+    "2 Corinthians 4:4"
+  ],
+  "Hebrews 4:12": [
+    "Jeremiah 23:29",
+    "Ephesians 6:17",
+    "2 Timothy 3:16"
+  ],
+  "Hebrews 7:25": [
+    "Romans 8:34",
+    "1 John 2:1",
+    "Job 16:19"
+  ],
+  "Hebrews 9:22": [
+    "Leviticus 17:11",
+    "Ephesians 1:7",
+    "1 Peter 1:18"
+  ],
+  "1 Peter 2:24": [
+    "Isaiah 53:5",
+    "2 Corinthians 5:21",
+    "Romans 4:25",
+    "Galatians 3:13"
+  ],
+  "1 John 1:1": [
+    "John 1:1",
+    "John 1:14",
+    "Luke 24:39"
+  ],
+  "1 John 4:9": [
+    "John 3:16",
+    "Romans 5:8",
+    "1 John 4:10"
+  ],
+  "Revelation 1:8": [
+    "Isaiah 44:6",
+    "Revelation 21:6",
+    "Revelation 22:13",
+    "Exodus 3:14"
+  ],
+  "Revelation 5:6": [
+    "Isaiah 53:7",
+    "John 1:29",
+    "1 Peter 1:19",
+    "Genesis 22:8"
+  ],
+  "Revelation 12:9": [
+    "Genesis 3:1",
+    "Revelation 20:2",
+    "2 Corinthians 11:3"
+  ],
+  "Revelation 19:13": [
+    "John 1:1",
+    "John 1:14",
+    "Isaiah 63:1"
+  ],
+  "Revelation 21:4": [
+    "Isaiah 25:8",
+    "1 Corinthians 15:54",
+    "Revelation 7:17"
+  ],
+  "Revelation 22:13": [
+    "Revelation 1:8",
+    "Isaiah 44:6",
+    "Revelation 21:6"
+  ]
+};
+
+    
+    function doSearchAndMaybeCrossRefs() {
+      doSearch();
+      const include = document.getElementById('include-crossrefs');
+      if (include && include.checked) {
+        const q = (document.getElementById('query').value || '').trim();
+        if (q) {
+          const vol = document.getElementById('study-volume');
+          if (vol) vol.style.display = 'block';
+          const studySearch = document.getElementById('study-search');
+          if (studySearch) studySearch.value = q;
+          searchStudy();
+          setTimeout(() => {
+            vol.scrollIntoView({behavior:'smooth', block:'start'});
+          }, 300);
+        }
+      }
+    }
+
     function searchStudy() {
-      const q = (document.getElementById('study-search').value || '').trim().toLowerCase();
+      const q = (document.getElementById('study-search').value || '').trim();
       const book = (document.getElementById('study-book').value || '').trim();
       const results = document.getElementById('study-results');
       const full = document.getElementById('study-full');
       full.style.display = 'none';
       results.style.display = 'block';
-      if (!q && !book) {
-        results.innerHTML = '<p>Enter a keyword or choose a book.</p>';
+
+      // Normalize query for verse lookup
+      let lookup = q;
+      if (book && q) lookup = book + ' ' + q;
+      else if (book) lookup = book;
+
+      // Try exact verse match first
+      const exact = CROSS_REFS[lookup] || CROSS_REFS[q];
+      if (exact) {
+        const list = exact.map(r => '<div style="margin:4px 0; padding:6px; background:#fff; border-left:3px solid #7f2d2d;">' + r + '</div>').join('');
+        results.innerHTML = '<p style="color:#666; font-size:14px;">Cross-references for <strong>' + (lookup || q) + '</strong>:</p>' + list;
         return;
       }
-      const text = full.textContent;
-      const lines = text.split('\n');
-      let matches = [];
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        const lower = line.toLowerCase();
-        const bookOk = !book || lower.includes(book.toLowerCase());
-        const qOk = !q || lower.includes(q);
-        if (bookOk && qOk && line.trim().length > 0) {
-          matches.push(line);
+
+      // Fallback: keyword / partial match across the map and the full text
+      const matches = [];
+      const lowerQ = q.toLowerCase();
+      const lowerBook = book.toLowerCase();
+      for (const [verse, refs] of Object.entries(CROSS_REFS)) {
+        const verseLower = verse.toLowerCase();
+        const bookOk = !book || verseLower.startsWith(lowerBook);
+        const qOk = !q || verseLower.includes(lowerQ) || refs.some(r => r.toLowerCase().includes(lowerQ));
+        if (bookOk && qOk) {
+          matches.push({verse, refs});
         }
       }
       if (matches.length === 0) {
-        results.innerHTML = '<p>No matches found.</p>';
+        results.innerHTML = '<p>No cross-references found for that book, chapter, or verse.</p>';
         return;
       }
-      const shown = matches.slice(0, 80);
-      const highlighted = shown.map(l => {
-        let out = l.replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>');
-        if (q) {
-          const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
-          out = out.replace(re, '<mark>$1</mark>');
+      const shown = matches.slice(0, 40);
+      let htmlOut = '<p style="color:#666; font-size:14px;">' + matches.length + ' verse(s) matched. Showing first ' + shown.length + '.</p>';
+      for (const m of shown) {
+        htmlOut += '<div style="margin:10px 0; padding:8px; background:#fff; border:1px solid #ddd;">';
+        htmlOut += '<div style="font-weight:bold; color:#7f2d2d;">' + m.verse + '</div>';
+        htmlOut += m.refs.map(r => '<div style="margin-left:12px; font-size:14px;">→ ' + r + '</div>').join('');
+        htmlOut += '</div>';
+      }
+      results.innerHTML = htmlOut;
+    }
+
+    function showCrossRefsForVerse(ref) {
+      // Open the study volume and pre-fill the search
+      const vol = document.getElementById('study-volume');
+      if (vol) vol.style.display = 'block';
+      const search = document.getElementById('study-search');
+      if (search) {
+        // Extract book and chapter:verse if possible
+        const m = ref.match(/^(.+?)\s+(\d+:\d+)$/);
+        if (m) {
+          const bookSel = document.getElementById('study-book');
+          if (bookSel) {
+            const opt = Array.from(bookSel.options).find(o => o.value.toLowerCase() === m[1].toLowerCase());
+            if (opt) bookSel.value = opt.value;
+          }
+          search.value = m[2];
+        } else {
+          search.value = ref;
         }
-        return out;
-      });
-      results.innerHTML = '<p style="color:#666; font-size:14px;">' + matches.length + ' match(es). Showing first ' + shown.length + '.</p>' + highlighted.join('<br>');
+      }
+      searchStudy();
+      vol.scrollIntoView({behavior:'smooth', block:'start'});
     }
 
     function toggleCrossRefs() {
