@@ -181,8 +181,7 @@
 
   
   <div class="controls-row">
-    <button id="open-study-volume" onclick="openStudyVolume()" style="background:#2d5a7f; color:white;">Open Living Word Study</button>
-    <button onclick="openArchaeologyVolume()" style="background:#7f2d2d; color:white;">Open Archaeology</button>
+<button onclick="openArchaeologyVolume()" style="background:#7f2d2d; color:white;">Open Archaeology</button>
   </div>
 
   <div id="nav">
@@ -36577,13 +36576,21 @@ Living Word Bible / Living Word Scripture. All rights reserved.
     function showCrossRefsForVerse(ref) {
       closeAllPanels('study-volume');
       const vol = document.getElementById('study-volume');
-      if (vol) vol.style.display = 'block';
+      if (!vol) return;
+      vol.style.display = 'block';
+      // Pre-select book if the reference starts with a known book name
+      const bookSelect = document.getElementById('study-book');
+      if (bookSelect) {
+        const books = Array.from(bookSelect.options).map(o => o.value).filter(Boolean);
+        const matched = books.find(b => ref.toLowerCase().startsWith(b.toLowerCase()));
+        bookSelect.value = matched || '';
+      }
       const search = document.getElementById('study-search');
       if (search) {
         search.value = ref;
-        searchStudy();
       }
-      vol.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      searchStudy();
+      setTimeout(() => vol.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
     }
 
     
@@ -36660,23 +36667,48 @@ Living Word Bible / Living Word Scripture. All rights reserved.
       const vol = document.getElementById('study-volume');
       if (vol) vol.style.display = 'none';
     }
+    function clearStudySearch() {
+      document.getElementById('study-search').value = '';
+      document.getElementById('study-book').value = '';
+      document.getElementById('study-results').innerHTML = '<p>Search by book, keyword, or reference. Results stay limited to matching passages.</p>';
+    }
     function searchStudy() {
-      const q = document.getElementById('study-search').value.trim();
+      const q = (document.getElementById('study-search').value || '').trim().toLowerCase();
+      const book = (document.getElementById('study-book').value || '').trim();
       const results = document.getElementById('study-results');
       const full = document.getElementById('study-full');
-      if (!q) {
-        results.style.display = 'none';
-        full.style.display = 'block';
-        return;
-      }
       full.style.display = 'none';
       results.style.display = 'block';
+      if (!q && !book) {
+        results.innerHTML = '<p>Enter a keyword or choose a book.</p>';
+        return;
+      }
       const text = full.textContent;
       const lines = text.split('\n');
-      const matches = lines.filter(l => l.toLowerCase().includes(q.toLowerCase()));
-      results.innerHTML = matches.length
-        ? matches.slice(0, 50).map(l => l.replace(new RegExp(q, 'gi'), '<mark>$&</mark>')).join('<br>')
-        : 'No matches found in Study.';
+      let matches = [];
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const lower = line.toLowerCase();
+        const bookOk = !book || lower.includes(book.toLowerCase());
+        const qOk = !q || lower.includes(q);
+        if (bookOk && qOk && line.trim().length > 0) {
+          matches.push(line);
+        }
+      }
+      if (matches.length === 0) {
+        results.innerHTML = '<p>No matches found.</p>';
+        return;
+      }
+      const shown = matches.slice(0, 80);
+      const highlighted = shown.map(l => {
+        let out = l.replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>');
+        if (q) {
+          const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+          out = out.replace(re, '<mark>$1</mark>');
+        }
+        return out;
+      });
+      results.innerHTML = '<p style="color:#666; font-size:14px;">' + matches.length + ' match(es). Showing first ' + shown.length + '.</p>' + highlighted.join('<br>');
     }
 
     function toggleCrossRefs() {
@@ -36705,8 +36737,22 @@ Living Word Bible / Living Word Scripture. All rights reserved.
       <button onclick="closeStudyVolume()" style="background:#555; color:white; border:none; padding:6px 12px; cursor:pointer;">Close</button>
     </div>
     <div style="margin-bottom:16px;">
-      <input id="study-search" type="text" placeholder="Search Study by keyword or reference (e.g. Job 1 or covenant)" style="width:70%; padding:8px; font-size:15px;">
-      <button onclick="searchStudy()" style="padding:8px 16px; margin-left:8px;">Search Study</button>
+      <select id="study-book" style="padding:8px; font-size:15px; margin-right:8px;">
+        <option value="">All books</option>
+        <option>Job</option><option>Genesis</option><option>Exodus</option><option>Leviticus</option><option>Numbers</option><option>Deuteronomy</option>
+        <option>Joshua</option><option>Judges</option><option>Ruth</option><option>1 Samuel</option><option>2 Samuel</option><option>1 Kings</option><option>2 Kings</option>
+        <option>1 Chronicles</option><option>2 Chronicles</option><option>Ezra</option><option>Nehemiah</option><option>Esther</option><option>Psalm</option>
+        <option>Song of Solomon</option><option>Proverbs</option><option>Ecclesiastes</option><option>Isaiah</option><option>Jeremiah</option><option>Lamentations</option>
+        <option>Ezekiel</option><option>Daniel</option><option>Hosea</option><option>Joel</option><option>Amos</option><option>Obadiah</option><option>Jonah</option>
+        <option>Micah</option><option>Nahum</option><option>Habakkuk</option><option>Zephaniah</option><option>Haggai</option><option>Zechariah</option><option>Malachi</option>
+        <option>James</option><option>1 Peter</option><option>2 Peter</option><option>1 John</option><option>Galatians</option><option>1 Thessalonians</option><option>2 Thessalonians</option>
+        <option>1 Corinthians</option><option>2 Corinthians</option><option>Romans</option><option>Mark</option><option>Matthew</option><option>Luke</option><option>Acts</option>
+        <option>Philippians</option><option>Colossians</option><option>Philemon</option><option>Ephesians</option><option>1 Timothy</option><option>2 Timothy</option><option>Titus</option>
+        <option>Hebrews</option><option>2 John</option><option>3 John</option><option>Jude</option><option>John</option><option>Revelation</option>
+      </select>
+      <input id="study-search" type="text" placeholder="Keyword or reference (e.g. covenant, seed, Job 19)" style="width:50%; padding:8px; font-size:15px;">
+      <button onclick="searchStudy()" style="padding:8px 16px; margin-left:8px;">Search</button>
+      <button onclick="clearStudySearch()" style="padding:8px 12px; margin-left:4px; background:#555; color:white; border:none;">Clear</button>
     </div>
     <div id="study-results" style="background:white; padding:16px; border:1px solid #ddd; max-height:70vh; overflow:auto; white-space:pre-wrap; line-height:1.6;"></div>
     <div id="study-full" style="display:none; background:white; padding:16px; border:1px solid #ddd; max-height:70vh; overflow:auto; white-space:pre-wrap; line-height:1.6;">
