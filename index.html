@@ -35313,6 +35313,7 @@ Revelation 22
     }
 
     function doSearch() {
+      const vd = document.getElementById('verse-display'); if (vd) vd.style.display = 'none';
       const q = (document.getElementById('query').value || '').trim();
       const bookIn = (document.getElementById('search-book') ? document.getElementById('search-book').value : '').trim();
       const chIn = (document.getElementById('search-chapter') ? document.getElementById('search-chapter').value : '').trim();
@@ -35563,7 +35564,9 @@ Revelation 22
       if (next) html += `<button onclick="displayChapter('${book}','${next}')">${next} →</button>`;
       html += '</div>';
       chapterVerses.forEach(v => {
-        html += `<p><strong>${v.verse}</strong> ${v.text} <button onclick="showCrossRefsForVerse('${v.book} ${v.chapter}:${v.verse}')" style="font-size:11px; padding:1px 6px; margin-left:6px; background:#7f2d2d; color:white; border:none; border-radius:3px; cursor:pointer;">Cross Ref</button></p>`;
+        const ref = v.book + ' ' + v.chapter + ':' + v.verse;
+        const safeText = v.text.replace(/'/g, "\\'");
+        html += `<p><strong>${v.verse}</strong> ${v.text} <button onclick="event.stopPropagation(); copyVerseWithRef('${ref}', '${safeText}')" style="font-size:11px; padding:1px 6px; margin-left:6px;">copy</button> <button onclick="showCrossRefsForVerse('${ref}')" style="font-size:11px; padding:1px 6px; margin-left:4px; background:#7f2d2d; color:white; border:none; border-radius:3px; cursor:pointer;">Cross Ref</button></p>`;
       });
       display.innerHTML = html;
       display.style.display = 'block';
@@ -36648,7 +36651,7 @@ Living Word Bible / Living Word Scripture. All rights reserved.
 
 
     function closeAllPanels(except) {
-      const panels = ['study-volume', 'archaeology-volume', 'commentary-section', 'strengths-section', 'order-section', 'plenary-section', 'crossrefs-section'];
+      const panels = ['study-volume', 'archaeology-volume', 'commentary-section', 'strengths-section', 'order-section', 'plenary-section', 'crossrefs-section', 'verse-display'];
       panels.forEach(id => {
         if (id === except) return;
         const el = document.getElementById(id);
@@ -37339,7 +37342,11 @@ Living Word Bible / Living Word Scripture. All rights reserved.
       full.style.display = 'none';
       results.style.display = 'block';
 
-      // If keyword looks like a reference, parse it and prefer those values
+      // Close sequential reading when searching cross-refs
+      const vd = document.getElementById('verse-display');
+      if (vd) vd.style.display = 'none';
+
+      // If keyword looks like a reference, parse it
       const refMatch = q.match(/^(.+?)\s+(\d+)(?::(\d+))?$/);
       if (refMatch && !book) {
         book = refMatch[1].trim();
@@ -37348,40 +37355,51 @@ Living Word Bible / Living Word Scripture. All rights reserved.
         q = '';
       }
 
-      // Build exact reference if book + chapter + verse given
+      // Exact key match
       let exactKey = '';
       if (book && ch && vs) exactKey = book + ' ' + ch + ':' + vs;
       else if (book && ch) exactKey = book + ' ' + ch;
-
       if (exactKey && CROSS_REFS[exactKey]) {
         const list = CROSS_REFS[exactKey].map(r => '<div style="margin:4px 0; padding:6px; background:#fff; border-left:3px solid #7f2d2d;">' + r + '</div>').join('');
         results.innerHTML = '<p style="color:#666; font-size:14px;">Cross-references for <strong>' + exactKey + '</strong>:</p>' + list;
         return;
       }
 
-      // Flexible filter: keyword alone, keyword+book, keyword+book+chapter, keyword+book+chapter+verse, or any subset
-      const matches = [];
+      // Collect matching verses from the main verses array by keyword
       const lowerQ = q.toLowerCase();
+      const matchingVerses = new Set();
+      if (q && typeof verses !== 'undefined') {
+        verses.forEach(v => {
+          const ref = v.book + ' ' + v.chapter + ':' + v.verse;
+          if (v.text.toLowerCase().includes(lowerQ) || ref.toLowerCase().includes(lowerQ)) {
+            matchingVerses.add(ref);
+          }
+        });
+      }
+
+      // Also filter CROSS_REFS by any combination
+      const matches = [];
       const lowerBook = book.toLowerCase();
       for (const [verse, refs] of Object.entries(CROSS_REFS)) {
         const verseLower = verse.toLowerCase();
         const bookOk = !book || verseLower.startsWith(lowerBook);
         const chOk = !ch || verse.includes(' ' + ch + ':') || verse.includes(' ' + ch + ' ');
         const vsOk = !vs || verse.endsWith(':' + vs);
-        const qOk = !q || verseLower.includes(lowerQ) || refs.some(r => r.toLowerCase().includes(lowerQ));
+        const qOk = !q || verseLower.includes(lowerQ) || refs.some(r => r.toLowerCase().includes(lowerQ)) || matchingVerses.has(verse);
         if (bookOk && chOk && vsOk && qOk) {
           matches.push({verse, refs});
         }
       }
+
       if (matches.length === 0) {
-        results.innerHTML = '<p>No cross-references found. Try a keyword, a reference (e.g. Job 1:1), or any combination.</p>';
+        results.innerHTML = '<p>No cross-references found. Try a keyword from the verse text, a reference (e.g. Job 1:1), or any combination.</p>';
         return;
       }
       const shown = matches.slice(0, 50);
       let htmlOut = '<p style="color:#666; font-size:14px;">' + matches.length + ' verse(s) matched. Showing first ' + shown.length + '.</p>';
       for (const m of shown) {
         htmlOut += '<div style="margin:10px 0; padding:8px; background:#fff; border:1px solid #ddd;">';
-        htmlOut += '<div style="font-weight:bold; color:#7f2d2d;">' + m.verse + '</div>';
+        htmlOut += '<div style="font-weight:bold; color:#7f2d2d;">' + m.verse + ' <button onclick="copyRef(\'' + m.verse + '\\n' + m.refs.join('\\n') + '\')" style="font-size:11px; padding:1px 6px; margin-left:8px;">copy</button></div>';
         htmlOut += m.refs.map(r => '<div style="margin-left:12px; font-size:14px;">→ ' + r + '</div>').join('');
         htmlOut += '</div>';
       }
