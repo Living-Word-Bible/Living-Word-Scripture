@@ -1,0 +1,72 @@
+/* Living Word Bible — refined styles for readability and mobile */
+:root {
+  --paper: #f4efe6;
+  --ink: #1c1915;
+  --oxblood: #7f2d2d;
+  --rule: #d4cfc6;
+  --soft: #fff;
+}
+body {
+  font-family: Georgia, "Times New Roman", serif;
+  background: var(--paper);
+  color: var(--ink);
+  margin: 0;
+  padding: 20px 18px 40px;
+  max-width: 880px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.75;
+  font-size: 1.06rem;
+}
+h1, h2, h3 {
+  color: var(--oxblood);
+  line-height: 1.25;
+  font-weight: 600;
+}
+h1 { font-size: 1.9rem; margin: 0.6em 0 0.4em; }
+h2 { font-size: 1.45rem; margin: 1.6em 0 0.5em; padding-bottom: 0.25em; border-bottom: 1px solid var(--rule); }
+h3 { font-size: 1.15rem; margin: 1.2em 0 0.4em; }
+p { margin: 0.7em 0; }
+a { color: var(--oxblood); text-decoration: none; border-bottom: 1px solid transparent; }
+a:hover { border-bottom-color: var(--oxblood); }
+nav {
+  margin: 0 0 24px 0;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.95rem;
+  line-height: 2;
+}
+nav a { margin-right: 14px; white-space: nowrap; }
+img {
+  max-width: 100%;
+  height: auto;
+  margin: 12px 0;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  display: block;
+}
+.footnote, .sources {
+  font-size: 0.88rem;
+  color: #555;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+.node, .entry {
+  margin-bottom: 36px;
+  padding-bottom: 8px;
+}
+.toc, #related-documents {
+  background: var(--soft);
+  padding: 16px 20px;
+  border-left: 4px solid var(--oxblood);
+  margin: 24px 0;
+  border-radius: 6px;
+}
+.toc a, #related-documents a { margin-right: 8px; }
+@media (max-width: 640px) {
+  body { padding: 14px 12px 32px; font-size: 1rem; }
+  h1 { font-size: 1.55rem; }
+  h2 { font-size: 1.28rem; }
+  nav a { display: inline-block; margin: 6px 10px 6px 0; }
+  .toc, #related-documents { padding: 14px 16px; }
+}
