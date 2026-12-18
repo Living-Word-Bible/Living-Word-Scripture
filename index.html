@@ -32,6 +32,7 @@
   <style>
     * { box-sizing: border-box; }
     body {
+      overflow-x: hidden;
       font-family: "Source Serif 4", "Source Serif Pro", Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
       max-width: 920px;
       margin: 0 auto;
@@ -253,11 +254,12 @@
   </div>
 
   
-  <div class="controls-row" style="display:flex; flex-wrap:nowrap; gap:5px; align-items:center; margin:12px 0 8px;">
+  <div class="controls-row" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:12px 0 8px;">
 <button onclick="openArchaeologyVolume()" style="background:#7f2d2d; color:white; font-size:13px; padding:6px 10px; border-radius:0; margin:0; white-space:nowrap;">Archaeology</button>
 <button onclick="openStudyVolume()" style="background:#2d5a7f; color:white; font-size:13px; padding:6px 10px; border-radius:0; margin:0; white-space:nowrap;">Cross References</button>
 <button onclick="window.open('resurrection.html','_blank')" style="background:#1a5a2d; color:white; font-size:13px; padding:6px 10px; border-radius:0; margin:0; white-space:nowrap;">Resurrection Proven</button>
 <button onclick="window.open('LWB-Strengths-Position-Paper.html','_blank')" style="background:#7f2d2d; color:white; font-size:13px; padding:6px 10px; border-radius:0; margin:0; white-space:nowrap;">LWB Superiority</button>
+<button onclick="window.open('LWB-Distinct-Book-Order.html','_blank')" style="background:#5a3d7f; color:white; font-size:13px; padding:6px 10px; border-radius:0; margin:0; white-space:nowrap;">LWB Plenary Book Order</button>
   </div>
 
   <div style="margin:16px 0 6px; font-size:14px; color:#555;">
@@ -276,8 +278,8 @@
       <span style="font-weight:bold; color:#6b2424;">Song of Solomon Commentary:</span>
       <button onclick="showSSChapter(1)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 1</button> <button onclick="showSSChapter(2)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 2</button> <button onclick="showSSChapter(3)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 3</button> <button onclick="showSSChapter(4)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 4</button> <button onclick="showSSChapter(5)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 5</button> <button onclick="showSSChapter(6)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 6</button> <button onclick="showSSChapter(7)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 7</button> <button onclick="showSSChapter(8)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 8</button>
     </div>
-  <button id="toggle-order" onclick="toggleOrder()" style="margin:10px 0 10px 10px; background:#7f2d2d; color:white; border:none; padding:8px 14px; border-radius:0; cursor:pointer;">Show Distinct Book Order</button>
-  <button id="toggle-plenary" onclick="togglePlenary()" style="margin:10px 0 10px 10px; background:#7f2d2d; color:white; border:none; padding:8px 14px; border-radius:0; cursor:pointer;">Show Progressive Plenary</button>
+  
+  
 
   <div id="order-section" style="display:none; background:#fff; padding:20px; border:1px solid #ddd; margin-top:20px; white-space:pre-wrap; font-size:16px;"></div>
   <div id="plenary-section" style="display:none; background:#fff; padding:20px; border:1px solid #ddd; margin-top:20px; white-space:pre-wrap; font-size:16px;"></div>
