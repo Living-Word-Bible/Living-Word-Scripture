@@ -36678,7 +36678,21 @@ Living Word Bible / Living Word Scripture. All rights reserved.
     }
   
     
-    function showCrossRefsForVerse(ref) {
+    
+    function jumpToSequential(ref) {
+      const m = ref.match(/^(.+?)\\s+(\\d+):(\\d+)$/);
+      if (!m) return;
+      const bookSel = document.getElementById('book-select');
+      const chSel = document.getElementById('chapter-select');
+      if (bookSel) {
+        const opt = Array.from(bookSel.options).find(o => o.text.toLowerCase() === m[1].toLowerCase());
+        if (opt) bookSel.value = opt.value;
+      }
+      if (chSel) chSel.value = m[2];
+      if (typeof showChapter === 'function') showChapter();
+      document.getElementById('nav').scrollIntoView({behavior:'smooth', block:'start'});
+    }
+function showCrossRefsForVerse(ref) {
       const vol = document.getElementById('study-volume');
       if (vol) vol.style.display = 'block';
       const m = ref.match(/^(.+?)\s+(\d+):(\d+)$/);
@@ -37494,14 +37508,30 @@ Living Word Bible / Living Word Scripture. All rights reserved.
       let htmlOut = '<p style="color:#666; font-size:14px;">' + matches.length + ' verse(s) matched. Showing first ' + shown.length + '.</p>';
       for (const m of shown) {
         htmlOut += '<div style="margin:10px 0; padding:8px; background:#fff; border:1px solid #ddd;">';
-        htmlOut += '<div style="font-weight:bold; color:#7f2d2d;">' + m.verse + ' <button onclick="copyRef(\'' + m.verse + '\\n' + m.refs.join('\\n') + '\')" style="font-size:11px; padding:1px 6px; margin-left:8px;">copy</button></div>';
+        const vText = (typeof verses !== "undefined" && verses[m.verse]) ? verses[m.verse] : "";
+        htmlOut += '<div style="font-weight:bold; color:#7f2d2d;"><a href="#" onclick="jumpToSequential(\'' + m.verse + '\'); return false;" style="color:#7f2d2d; text-decoration:underline;">' + m.verse + '</a> <button onclick="copyRef(\'' + m.verse + '\\n' + (vText||"").replace(/'/g,"\\'") + '\')" style="font-size:11px; padding:1px 6px; margin-left:8px;">copy</button></div>';
+        if (vText) htmlOut += '<div style="margin:4px 0 6px; font-size:15px; line-height:1.45;">' + vText + '</div>';
         htmlOut += m.refs.map(r => '<div style="margin-left:12px; font-size:14px;">→ ' + r + '</div>').join('');
         htmlOut += '</div>';
       }
       results.innerHTML = htmlOut;
     }
 
-    function showCrossRefsForVerse(ref) {
+    
+    function jumpToSequential(ref) {
+      const m = ref.match(/^(.+?)\\s+(\\d+):(\\d+)$/);
+      if (!m) return;
+      const bookSel = document.getElementById('book-select');
+      const chSel = document.getElementById('chapter-select');
+      if (bookSel) {
+        const opt = Array.from(bookSel.options).find(o => o.text.toLowerCase() === m[1].toLowerCase());
+        if (opt) bookSel.value = opt.value;
+      }
+      if (chSel) chSel.value = m[2];
+      if (typeof showChapter === 'function') showChapter();
+      document.getElementById('nav').scrollIntoView({behavior:'smooth', block:'start'});
+    }
+function showCrossRefsForVerse(ref) {
       const vol = document.getElementById('study-volume');
       if (vol) vol.style.display = 'block';
       const m = ref.match(/^(.+?)\s+(\d+):(\d+)$/);
