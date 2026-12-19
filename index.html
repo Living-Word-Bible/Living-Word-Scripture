@@ -35489,7 +35489,8 @@ Revelation 22
 
     
     function copyVerseWithRef(ref, text) {
-      const full = ref + "\n" + text + "\n\nLiving Word Bible / Living Word Scripture © Tyndale’s ploughboy. All rights reserved.";
+      const cleanText = (text || "").replace(/\\'/g, "'").replace(/\n/g, " ");
+      const full = ref + "\n" + cleanText + "\n\nLiving Word Bible / Living Word Scripture © Tyndale’s ploughboy. All rights reserved.";
       copyRef(full);
     }
 
