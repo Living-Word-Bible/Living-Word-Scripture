@@ -37510,7 +37510,7 @@ function showCrossRefsForVerse(ref) {
         htmlOut += '<div style="margin:10px 0; padding:8px; background:#fff; border:1px solid #ddd;">';
         const vText = (typeof verses !== "undefined" && verses[m.verse]) ? verses[m.verse] : "";
         htmlOut += '<div style="font-weight:bold; color:#7f2d2d;"><a href="#" onclick="jumpToSequential(\'' + m.verse + '\'); return false;" style="color:#7f2d2d; text-decoration:underline;">' + m.verse + '</a> <button onclick="copyRef(\'' + m.verse + '\\n' + (vText||"").replace(/'/g,"\\'") + '\')" style="font-size:11px; padding:1px 6px; margin-left:8px;">copy</button></div>';
-        if (vText) htmlOut += '<div style="margin:4px 0 6px; font-size:15px; line-height:1.45;">' + vText + '</div>';
+        if (vText) htmlOut += '<div style="margin:4px 0 6px; font-size:15px; line-height:1.45;"><a href="#" onclick="jumpToSequential(\'' + m.verse + '\'); return false;" style="color:#1c1915; text-decoration:underline;">' + vText + '</a></div>';
         htmlOut += m.refs.map(r => '<div style="margin-left:12px; font-size:14px;">→ ' + r + '</div>').join('');
         htmlOut += '</div>';
       }
