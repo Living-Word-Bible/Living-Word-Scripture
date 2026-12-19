@@ -292,10 +292,7 @@
   <div id="verse-display" style="display:none;"></div>
 
   <div id="commentary-section" style="display:none; background:#fff; padding:20px; border:1px solid #ddd; margin-top:20px; white-space:pre-wrap; font-size:16px;"></div>
-  <div style="margin:10px 0;">
-      <span style="font-weight:bold; color:#6b2424;">Song of Solomon Commentary:</span>
-      <button onclick="showSSChapter(1)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 1</button> <button onclick="showSSChapter(2)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 2</button> <button onclick="showSSChapter(3)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 3</button> <button onclick="showSSChapter(4)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 4</button> <button onclick="showSSChapter(5)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 5</button> <button onclick="showSSChapter(6)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 6</button> <button onclick="showSSChapter(7)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 7</button> <button onclick="showSSChapter(8)" style="margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; border-radius:0; cursor:pointer;">Ch 8</button>
-    </div>
+  
   
   
 
@@ -36782,34 +36779,42 @@ function showCrossRefsForVerse(ref) {
     
     function openCommentary() {
       const section = document.getElementById('commentary-section');
-      const ssButtons = document.querySelector('div[style*="Song of Solomon Commentary"]') || document.querySelectorAll('div')[0];
-      // Find the Song of Solomon button container
-      const containers = document.querySelectorAll('div');
-      let ssContainer = null;
-      for (let d of containers) {
-        if (d.textContent && d.textContent.includes('Song of Solomon Commentary')) {
-          ssContainer = d;
-          break;
-        }
+      if (!section) return;
+      section.style.display = 'block';
+      section.innerHTML = '<h3 style="color:#6b2424; margin-top:0;">Song of Solomon Commentary</h3><p style="margin:8px 0;">Select a chapter:</p><div id="ss-chapters"></div>';
+      const btnDiv = document.getElementById('ss-chapters');
+      for (let i = 1; i <= 8; i++) {
+        const b = document.createElement('button');
+        b.textContent = 'Ch ' + i;
+        b.style.cssText = 'margin:4px; padding:6px 12px; background:#6b2424; color:white; border:none; cursor:pointer;';
+        b.onclick = function() { showSSChapter(i); };
+        btnDiv.appendChild(b);
       }
-      if (section) {
-        section.style.display = 'block';
-        section.innerHTML = '<h3 style="color:#6b2424; margin-top:0;">Song of Solomon Commentary</h3><p>Select a chapter:</p>';
-      }
-      if (ssContainer) ssContainer.style.display = 'block';
-      if (section) section.scrollIntoView({behavior:'smooth', block:'start'});
+      section.scrollIntoView({behavior:'smooth', block:'start'});
     }
 
     function openStudyVolume() {
       closeAllPanels('study-volume');
       const vol = document.getElementById('study-volume');
-      if (vol) {
-        vol.style.display = 'block';
-        vol.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        document.getElementById('study-full').style.display = 'none';
-        document.getElementById('study-results').innerHTML = '<p>Search for a chapter or reference above (e.g. Job 1 or Job 19:25). The full Study never opens at once.</p>';
-        document.getElementById('study-results').style.display = 'block';
+      if (!vol) return;
+      vol.style.display = 'block';
+      document.getElementById('study-full').style.display = 'none';
+      document.getElementById('study-results').style.display = 'block';
+      const book = document.getElementById('book-select').value;
+      const ch = document.getElementById('chapter-select').value;
+      if (book && ch) {
+        const studyBook = document.getElementById('study-book');
+        const studyCh = document.getElementById('study-chapter');
+        if (studyBook) {
+          const opt = Array.from(studyBook.options).find(o => o.text.toLowerCase() === book.toLowerCase());
+          if (opt) studyBook.value = opt.value;
+        }
+        if (studyCh) studyCh.value = ch;
+        if (typeof searchStudy === 'function') searchStudy();
+      } else {
+        document.getElementById('study-results').innerHTML = '<p>Select a book and chapter above, then click Cross References.</p>';
       }
+      vol.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     function closeStudyVolume() {
       const vol = document.getElementById('study-volume');
