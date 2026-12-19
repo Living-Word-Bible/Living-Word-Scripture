@@ -287,6 +287,7 @@
     <select id="chapter-select"><option value="">Select Chapter</option></select>
     <button onclick="showChapter()">Show Chapter</button>
     <button onclick="openStudyVolume()" style="background:#2d5a7f; margin-left:8px;">Cross References</button>
+    <button onclick="openCommentary()" style="background:#6b2424; margin-left:8px;">Commentary</button>
   </div>
 
   <div id="verse-display" style="display:none;"></div>
@@ -36777,6 +36778,27 @@ function showCrossRefsForVerse(ref) {
         const b = document.getElementById(bid);
         if (b) b.textContent = btnMap[bid];
       });
+    }
+
+    
+    function openCommentary() {
+      const section = document.getElementById('commentary-section');
+      const ssButtons = document.querySelector('div[style*="Song of Solomon Commentary"]') || document.querySelectorAll('div')[0];
+      // Find the Song of Solomon button container
+      const containers = document.querySelectorAll('div');
+      let ssContainer = null;
+      for (let d of containers) {
+        if (d.textContent && d.textContent.includes('Song of Solomon Commentary')) {
+          ssContainer = d;
+          break;
+        }
+      }
+      if (section) {
+        section.style.display = 'block';
+        section.innerHTML = '<h3 style="color:#6b2424; margin-top:0;">Song of Solomon Commentary</h3><p>Select a chapter:</p>';
+      }
+      if (ssContainer) ssContainer.style.display = 'block';
+      if (section) section.scrollIntoView({behavior:'smooth', block:'start'});
     }
 
     function openStudyVolume() {
