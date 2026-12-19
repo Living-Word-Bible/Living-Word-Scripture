@@ -83,31 +83,36 @@ a.back { color: #7f2d2d; }
 
 <section id="section-index">
 <h2 style="margin-top:24px;">Contents</h2>
-<ul style="list-style:none; padding-left:0; line-height:1.7;">
-<li><a href="#main-archaeology" style="color:#7f2d2d; text-decoration:none; font-weight:bold;">Archaeology</a>
-<ul style="list-style:none; padding-left:16px; margin:4px 0;">
-<li><a href="#patriarchal" style="color:#6b2424; text-decoration:none;">Patriarchal & Early</a></li>
-<li><a href="#exodus" style="color:#6b2424; text-decoration:none;">Exodus, Conquest, and Early Settlement</a></li>
-<li><a href="#monarchy" style="color:#6b2424; text-decoration:none;">United & Divided Monarchy</a></li>
-<li><a href="#exilic" style="color:#6b2424; text-decoration:none;">Exilic & Persian</a></li>
-<li><a href="#second-temple" style="color:#6b2424; text-decoration:none;">Second Temple & Gospel</a></li>
-<li><a href="#acts" style="color:#6b2424; text-decoration:none;">Acts & Early Church</a></li>
-<li><a href="#coins" style="color:#6b2424; text-decoration:none;">Coins & Material Culture</a></li>
-</ul>
-</li>
-<li style="margin-top:12px;"><a href="#" onclick="toggleAppendix(); return false;" style="color:#7f2d2d; text-decoration:none; font-weight:bold;">Appendix</a>
-<ul id="appendix-list" style="display:none; list-style:none; padding-left:16px; margin:4px 0;">
-<li><a href="#jewish-mystical-kabbalistic" style="color:#6b2424; text-decoration:none;">Jewish Mystical and Kabbalistic Sources</a></li>
-<li><a href="#roman-catholic-orthodox-marianism" style="color:#6b2424; text-decoration:none;">Roman Catholic and Eastern Orthodox Sources</a> — <a href="residual-lists.html" style="color:#7f2d2d;">residual lists</a></li>
-<li><a href="#modern-primary-sources" style="color:#6b2424; text-decoration:none;">Modern Continuations of the Same Pattern</a></li>
-<li><a href="#eschatological-implications" style="color:#6b2424; text-decoration:none;">What the Bible Already Says About This Pattern</a></li>
-<li><a href="#primary-source-citations" style="color:#6b2424; text-decoration:none;">List of Primary Sources Used</a></li>
-<li><a href="#full-trajectory-summary" style="color:#6b2424; text-decoration:none;">Summary of the Pattern</a></li>
-<li><a href="#present-production" style="color:#6b2424; text-decoration:none;">Present Production of the Same Sources</a></li>
-<li><a href="#appendix-babel" onclick="openBabelAppendix()" style="color:#6b2424; text-decoration:none;">Tower of Babel, Genesis 6, and the Fertility-Cult Trajectory</a></li>
-</ul>
-</li>
-</ul>
+<input id="index-search" type="text" placeholder="Search contents…" style="width:100%; max-width:320px; padding:8px 10px; margin-bottom:12px; border:1px solid #e0d6c8; border-radius:0; font-size:15px;" oninput="filterIndex(this.value)">
+<div style="border:1px solid #e0d6c8; background:#fff; padding:12px; border-radius:0; margin-bottom:12px;"><div id="index-buttons" style="display:flex; flex-wrap:wrap; gap:6px;">
+<a href="#main-archaeology" class="index-btn" style="background:#7f2d2d; color:white; padding:6px 12px; text-decoration:none; border-radius:0; font-size:14px;">Archaeology</a>
+<a href="#patriarchal" class="index-btn" style="background:#fff; color:#6b2424; padding:6px 12px; text-decoration:none; border:1px solid #e0d6c8; border-radius:0; font-size:14px;">Patriarchal</a>
+<a href="#exodus" class="index-btn" style="background:#fff; color:#6b2424; padding:6px 12px; text-decoration:none; border:1px solid #e0d6c8; border-radius:0; font-size:14px;">Exodus & Conquest</a>
+<a href="#monarchy" class="index-btn" style="background:#fff; color:#6b2424; padding:6px 12px; text-decoration:none; border:1px solid #e0d6c8; border-radius:0; font-size:14px;">Monarchy</a>
+<a href="#exilic" class="index-btn" style="background:#fff; color:#6b2424; padding:6px 12px; text-decoration:none; border:1px solid #e0d6c8; border-radius:0; font-size:14px;">Exilic & Persian</a>
+<a href="#second-temple" class="index-btn" style="background:#fff; color:#6b2424; padding:6px 12px; text-decoration:none; border:1px solid #e0d6c8; border-radius:0; font-size:14px;">Second Temple</a>
+<a href="#acts" class="index-btn" style="background:#fff; color:#6b2424; padding:6px 12px; text-decoration:none; border:1px solid #e0d6c8; border-radius:0; font-size:14px;">Acts</a>
+<a href="#coins" class="index-btn" style="background:#fff; color:#6b2424; padding:6px 12px; text-decoration:none; border:1px solid #e0d6c8; border-radius:0; font-size:14px;">Coins</a>
+<a href="#" onclick="toggleAppendix(); return false;" class="index-btn" style="background:#2d5a7f; color:white; padding:6px 12px; text-decoration:none; border-radius:0; font-size:14px;">Appendix</a>
+</div>
+<div id="appendix-list" style="display:none; margin:8px 0 16px; padding-left:8px;">
+<a href="#jewish-mystical-kabbalistic" class="index-btn" style="display:inline-block; margin:4px; background:#fff; color:#6b2424; padding:5px 10px; text-decoration:none; border:1px solid #e0d6c8; border-radius:0; font-size:13px;">Jewish Mystical</a>
+<a href="#roman-catholic-orthodox-marianism" class="index-btn" style="display:inline-block; margin:4px; background:#fff; color:#6b2424; padding:5px 10px; text-decoration:none; border:1px solid #e0d6c8; border-radius:0; font-size:13px;">RCC & Orthodox</a>
+<a href="#modern-primary-sources" class="index-btn" style="display:inline-block; margin:4px; background:#fff; color:#6b2424; padding:5px 10px; text-decoration:none; border:1px solid #e0d6c8; border-radius:0; font-size:13px;">Modern Continuations</a>
+<a href="#eschatological-implications" class="index-btn" style="display:inline-block; margin:4px; background:#fff; color:#6b2424; padding:5px 10px; text-decoration:none; border:1px solid #e0d6c8; border-radius:0; font-size:13px;">Biblical Frame</a>
+<a href="#primary-source-citations" class="index-btn" style="display:inline-block; margin:4px; background:#fff; color:#6b2424; padding:5px 10px; text-decoration:none; border:1px solid #e0d6c8; border-radius:0; font-size:13px;">Primary Sources</a>
+<a href="#full-trajectory-summary" class="index-btn" style="display:inline-block; margin:4px; background:#fff; color:#6b2424; padding:5px 10px; text-decoration:none; border:1px solid #e0d6c8; border-radius:0; font-size:13px;">Summary</a>
+<a href="#present-production" class="index-btn" style="display:inline-block; margin:4px; background:#fff; color:#6b2424; padding:5px 10px; text-decoration:none; border:1px solid #e0d6c8; border-radius:0; font-size:13px;">Present Production</a>
+<a href="#appendix-babel" onclick="openBabelAppendix()" class="index-btn" style="display:inline-block; margin:4px; background:#fff; color:#6b2424; padding:5px 10px; text-decoration:none; border:1px solid #e0d6c8; border-radius:0; font-size:13px;">Tower of Babel</a>
+</div></div>
+<script>
+function filterIndex(q) {
+  q = q.toLowerCase();
+  document.querySelectorAll('.index-btn').forEach(b => {
+    b.style.display = b.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+</script>
 <script>
 
 function openBabelAppendix() {
@@ -151,6 +156,7 @@ if (location.hash && document.querySelector(location.hash)) {
 
 <div class="entry">
   <strong>Ebla tablets</strong>
+  <img src="images/ebla.jpg" alt="Ebla cuneiform tablet from third-millennium archive">
   <p>The third-millennium archive at Ebla (Tell Mardikh, Syria) contains place names and personal names that match the patriarchal world (including forms close to Abraham, Ishmael, and Israel). The archive demonstrates a literate, urban civilization in the region long before the patriarchal period and undercuts the claim that the patriarchal setting was invented in the first millennium.</p>
   <div class="refs"><a href="index.html?q=Genesis+14">Genesis 14</a></div>
   <div class="sources">Sources: Ebla tablets (Idlib Museum / University of Rome excavations)</div>
@@ -165,7 +171,7 @@ if (location.hash && document.querySelector(location.hash)) {
 
 <div class="entry">
   <strong>Merneptah Stele</strong>
-  <img src="searched_images/oZBzr.jpg" alt="Merneptah Stele">
+  <img src="images/merneptah.jpg" alt="Merneptah Stele Egyptian inscription mentioning Israel">
   <p>Earliest extra-biblical mention of “Israel” (~1208 BC). Egyptian victory inscription. Establishes that a people called Israel already existed in Canaan by the late thirteenth century—earlier than many critical reconstructions allowed.</p>
   <div class="refs"><a href="index.html?q=Exodus+1">Exodus 1</a> <a href="index.html?q=Joshua">Joshua</a></div>
   <div class="sources">Sources: Cairo Museum · Merneptah’s mortuary temple, Thebes</div>
@@ -174,7 +180,7 @@ if (location.hash && document.querySelector(location.hash)) {
 
 <div class="entry">
   <strong>Merneptah Stele</strong>
-  <img src="searched_images/oZBzr.jpg" alt="Merneptah Stele">
+  <img src="images/merneptah.jpg" alt="Merneptah Stele Egyptian inscription mentioning Israel">
   <p>Earliest extra-biblical mention of “Israel” (~1208 BC). Egyptian victory inscription.</p>
   <div class="refs"><a href="index.html?q=Exodus+1">Exodus 1</a> <a href="index.html?q=Joshua">Joshua</a></div>
   <div class="sources">Sources: Cairo Museum · Merneptah’s mortuary temple, Thebes</div>
@@ -182,6 +188,7 @@ if (location.hash && document.querySelector(location.hash)) {
 
 <div class="entry">
   <strong>Jericho (Tell es-Sultan)</strong>
+  <img src="images/jericho.jpg" alt="Jericho Tell es-Sultan archaeological excavation">
   <p>Wall collapse and burn layers; debated dating but consistent with conquest narrative patterns.</p>
   <div class="refs"><a href="index.html?q=Joshua+6">Joshua 6</a></div>
 </div>
@@ -193,12 +200,14 @@ if (location.hash && document.querySelector(location.hash)) {
 </div>
 <div class="entry">
   <strong>Dan (Tel Dan) High Place</strong>
+  <img src="images/tel-dan.jpg" alt="Tel Dan Stele House of David inscription">
   <p>Northern cult site with remains of a high place and altar platform. Consistent with the calf shrine established by Jeroboam I.</p>
   <div class="refs"><a href="index.html?q=1+Kings+12:29–30">1 Kings 12:29–30</a> <a href="index.html?q=Judges+18">Judges 18</a></div>
 </div>
 
 <div class="entry">
   <strong>Mount Ebal Altar</strong>
+  <img src="images/ebal.jpg" alt="Mount Ebal altar site archaeological remains">
   <p>Rectangular stone structure with animal bones and pottery; consistent with covenant renewal in Joshua 8 and Deuteronomy 27.</p>
   <div class="refs"><a href="index.html?q=Joshua+8:30–35">Joshua 8:30–35</a> <a href="index.html?q=Deuteronomy+27">Deuteronomy 27</a></div>
 </div>
@@ -252,6 +261,7 @@ if (location.hash && document.querySelector(location.hash)) {
 
 <div class="entry">
   <strong>Jericho (Tell es-Sultan)</strong>
+  <img src="images/jericho.jpg" alt="Jericho Tell es-Sultan archaeological excavation">
   <p>Wall collapse and a substantial burn layer. While absolute dating remains debated, the pattern of destruction is consistent with the conquest narrative. The site was largely unoccupied in the periods when critical reconstructions sometimes placed a late conquest.</p>
   <div class="refs"><a href="index.html?q=Joshua+6">Joshua 6</a></div>
   <div class="sources">Sources: Garstang, Kenyon, and subsequent excavations; relevant stratigraphic reports</div>
@@ -695,7 +705,7 @@ if (location.hash && document.querySelector(location.hash)) {
 
 <div class="entry">
   <strong>Mesha Stele (Moabite Stone)</strong>
-  <img src="searched_images/QIxWf.jpg" alt="Mesha Stele">
+  <img src="images/mesha.jpg" alt="Mesha Stele Moabite Stone inscription">
   <p>9th century BC. Moabite king Mesha records conflicts with Israel and the house of Omri. Mentions YHWH.</p>
   <div class="refs"><a href="index.html?q=2+Kings+3">2 Kings 3</a></div>
   <div class="sources">Sources: Louvre Museum, Paris</div>
@@ -709,7 +719,7 @@ if (location.hash && document.querySelector(location.hash)) {
 
 <div class="entry">
   <strong>Sennacherib Prism (Taylor Prism)</strong>
-  <img src="searched_images/fSXkv.jpg" alt="Sennacherib Prism">
+  <img src="images/sennacherib.jpg" alt="Sennacherib Prism Assyrian account of Hezekiah">
   <p>Assyrian account of the siege of Jerusalem under Hezekiah. Confirms the biblical narrative of the campaign while omitting the city’s fall.</p>
   <div class="refs"><a href="index.html?q=2+Kings+18–19">2 Kings 18–19</a> <a href="index.html?q=Isaiah+36–37">Isaiah 36–37</a></div>
   <div class="sources">Sources: British Museum</div>
@@ -717,7 +727,7 @@ if (location.hash && document.querySelector(location.hash)) {
 
 <div class="entry">
   <strong>Siloam Tunnel Inscription</strong>
-  <img src="searched_images/OL70Y.jpg" alt="Siloam Inscription">
+  <img src="images/siloam.jpg" alt="Siloam Inscription from Hezekiah tunnel">
   <p>Late 8th century BC Hebrew inscription describing the meeting of two crews digging Hezekiah’s tunnel. Confirms 2 Kings 20:20 and 2 Chronicles 32:30.</p>
   <div class="refs"><a href="index.html?q=2+Kings+20:20">2 Kings 20:20</a> <a href="index.html?q=2+Chronicles+32:30">2 Chronicles 32:30</a></div>
   <div class="sources">Sources: <a href="https://cityofdavid.org.il/en/the-siloam-inscription-eng/" target="_blank" rel="noopener">City of David</a> · Istanbul Archaeology Museums (original)</div>
