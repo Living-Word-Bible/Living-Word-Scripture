@@ -35440,6 +35440,7 @@ Revelation 22
       });
 
       countSpan.textContent = `${matches.length} result${matches.length === 1 ? '' : 's'}`;
+      setTimeout(() => { resultsDiv.scrollIntoView({behavior:'smooth', block:'start'}); }, 50);
 
       if (matches.length === 0) {
         resultsDiv.innerHTML = '<p>No matches found.</p>';
