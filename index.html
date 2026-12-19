@@ -50,7 +50,7 @@
       margin: 0 auto;
       padding: 24px 20px 60px;
       line-height: 1.65;
-      background: #f7f3ec;
+      background: #faf7f2;
       color: #2a2520;
     }
     h1 {
@@ -64,7 +64,7 @@
     #search-box {
       margin: 20px 0;
       padding: 16px;
-      background: #fff;
+      background: #ffffff;
       border: 1px solid #e0d6c8;
       border-radius: 6px;
     }
@@ -99,8 +99,7 @@
     #results {
       margin-top: 24px;
     }
-    .result { background: #fff; 
-      background: #fff;
+    .result { background: #ffffff !important;
       border-left: 3px solid #6b2424;
       padding: 14px 16px;
       margin-bottom: 10px;
@@ -115,16 +114,16 @@
       font-size: 15px;
     }
     .highlight {
-      background: #f4efe6;
+      background: #ffffff;
       color: #7f2d2d;
       font-weight: 600;
       padding: 0 1px;
       border-radius: 2px;
     }
-    #full-text { background: #fff; 
+    #full-text { background: #ffffff; 
       white-space: pre-wrap;
       font-size: 17px;
-      background: #fff;
+      background: #ffffff;
       padding: 24px;
       border: 1px solid #e0d6c8;
       margin-top: 28px;
@@ -139,7 +138,7 @@
     #nav {
       margin: 16px 0;
       padding: 14px;
-      background: #fff;
+      background: #ffffff;
       border: 1px solid #e0d6c8;
       border-radius: 6px;
     }
@@ -153,7 +152,7 @@
     }
     label { font-size: 14px; color: #555; }
     #commentary-section, #strengths-section, #order-section, #plenary-section {
-      background: #fff;
+      background: #ffffff;
       padding: 24px;
       border: 1px solid #e0d6c8;
       margin-top: 20px;
@@ -163,8 +162,8 @@
       line-height: 1.6;
     }
     }
-    #verse-display { background: #fff; border: 1px solid #e0d6c8; 
-      background: #fff;
+    #verse-display { background: #ffffff; border: 1px solid #e0d6c8; 
+      background: #ffffff;
       padding: 16px;
       border: 1px solid #ddd;
       margin-top: 15px;
@@ -175,7 +174,7 @@
       position: sticky;
       top: 0;
       z-index: 10;
-      background: #fff;
+      background: #ffffff;
       box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     }
 
@@ -231,7 +230,7 @@
         width: 100%;
         margin: 6px 0 0 0;
       }
-      #results .result { background: #fff; 
+      #results .result { background: #ffffff; 
         padding: 12px;
       }
       .ref {
@@ -247,7 +246,7 @@
 </head>
 <body>
 
-<header style="background: #fff; border-bottom: 1px solid #e0d6c8; padding: 10px 16px; margin: -24px -20px 16px -20px; position: sticky; top: 0; z-index: 20;">
+<header style="background: #ffffff; border-bottom: 1px solid #e0d6c8; padding: 10px 16px; margin: -24px -20px 16px -20px; position: sticky; top: 0; z-index: 20;">
   <nav style="display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.95em; line-height: 1.6;">
     <a href="index.html" style="color: #6b2424; text-decoration: none;">Home / Bible</a>
     <a href="archaeology.html" style="color: #6b2424; text-decoration: none;">Archaeology</a>
@@ -35541,7 +35540,7 @@ Revelation 22
       chapterVerses.forEach(v => {
         const isMatch = v.verse === verse.verse;
         const id = isMatch ? ' id="match-verse"' : '';
-        html += `<p${id} style="${isMatch ? 'background:#ffe08a;padding:4px;' : ''}"><strong>${v.verse}</strong> ${v.text}</p>`;
+        html += `<p${id} style="background:#fff;padding:4px;"><strong>${v.verse}</strong> ${v.text}</p>`;
       });
       fullText.innerHTML = html;
       fullText.style.display = 'block';
@@ -36677,17 +36676,25 @@ Living Word Bible / Living Word Scripture. All rights reserved.
     
     
     function jumpToSequential(ref) {
-      const m = ref.match(/^(.+?)\\s+(\\d+):(\\d+)$/);
+      const m = ref.match(/^(.+?)\s+(\d+):(\d+)$/);
       if (!m) return;
+      const bookName = m[1].trim();
+      const ch = m[2];
       const bookSel = document.getElementById('book-select');
       const chSel = document.getElementById('chapter-select');
       if (bookSel) {
-        const opt = Array.from(bookSel.options).find(o => o.text.toLowerCase() === m[1].toLowerCase());
-        if (opt) bookSel.value = opt.value;
+        const opt = Array.from(bookSel.options).find(o => o.text.toLowerCase() === bookName.toLowerCase() || o.value.toLowerCase() === bookName.toLowerCase());
+        if (opt) {
+          bookSel.value = opt.value;
+          bookSel.dispatchEvent(new Event('change'));
+        }
       }
-      if (chSel) chSel.value = m[2];
-      if (typeof showChapter === 'function') showChapter();
-      document.getElementById('nav').scrollIntoView({behavior:'smooth', block:'start'});
+      setTimeout(() => {
+        if (chSel) chSel.value = ch;
+        if (typeof showChapter === 'function') showChapter();
+        const nav = document.getElementById('nav');
+        if (nav) nav.scrollIntoView({behavior:'smooth', block:'start'});
+      }, 100);
     }
 function showCrossRefsForVerse(ref) {
       const vol = document.getElementById('study-volume');
@@ -37514,10 +37521,10 @@ function showCrossRefsForVerse(ref) {
 
       // Also filter CROSS_REFS by any combination
       const matches = [];
-      const lowerBook = book.toLowerCase();
+      const lowerBook = book.toLowerCase().replace(/^1\s+|^2\s+|^3\s+/, '');
       for (const [verse, refs] of Object.entries(CROSS_REFS)) {
         const verseLower = verse.toLowerCase();
-        const bookOk = !book || verseLower.startsWith(lowerBook);
+        const bookOk = !book || verseLower.startsWith(book.toLowerCase()) || verseLower.startsWith(lowerBook);
         const chOk = !ch || verse.includes(' ' + ch + ':') || verse.includes(' ' + ch + ' ');
         const vsOk = !vs || verse.endsWith(':' + vs);
         const qOk = !q || verseLower.includes(lowerQ) || refs.some(r => r.toLowerCase().includes(lowerQ)) || matchingVerses.has(verse);
@@ -37552,17 +37559,25 @@ function showCrossRefsForVerse(ref) {
 
     
     function jumpToSequential(ref) {
-      const m = ref.match(/^(.+?)\\s+(\\d+):(\\d+)$/);
+      const m = ref.match(/^(.+?)\s+(\d+):(\d+)$/);
       if (!m) return;
+      const bookName = m[1].trim();
+      const ch = m[2];
       const bookSel = document.getElementById('book-select');
       const chSel = document.getElementById('chapter-select');
       if (bookSel) {
-        const opt = Array.from(bookSel.options).find(o => o.text.toLowerCase() === m[1].toLowerCase());
-        if (opt) bookSel.value = opt.value;
+        const opt = Array.from(bookSel.options).find(o => o.text.toLowerCase() === bookName.toLowerCase() || o.value.toLowerCase() === bookName.toLowerCase());
+        if (opt) {
+          bookSel.value = opt.value;
+          bookSel.dispatchEvent(new Event('change'));
+        }
       }
-      if (chSel) chSel.value = m[2];
-      if (typeof showChapter === 'function') showChapter();
-      document.getElementById('nav').scrollIntoView({behavior:'smooth', block:'start'});
+      setTimeout(() => {
+        if (chSel) chSel.value = ch;
+        if (typeof showChapter === 'function') showChapter();
+        const nav = document.getElementById('nav');
+        if (nav) nav.scrollIntoView({behavior:'smooth', block:'start'});
+      }, 100);
     }
 function showCrossRefsForVerse(ref) {
       const vol = document.getElementById('study-volume');
