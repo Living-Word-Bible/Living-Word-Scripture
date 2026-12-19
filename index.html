@@ -37511,7 +37511,14 @@ function showCrossRefsForVerse(ref) {
         const vObj = (typeof verses !== "undefined" && Array.isArray(verses)) ? verses.find(v => v.ref === m.verse) : null; const vText = vObj ? vObj.text : "";
         htmlOut += '<div style="font-weight:bold; color:#7f2d2d;"><a href="#" onclick="jumpToSequential(\'' + m.verse + '\'); return false;" style="color:#7f2d2d; text-decoration:underline;">' + m.verse + '</a> <button onclick="copyRef(\'' + m.verse + '\\n' + (vText||"").replace(/'/g,"\\'") + '\')" style="font-size:11px; padding:1px 6px; margin-left:8px;">copy</button></div>';
         if (vText) htmlOut += '<div style="margin:4px 0 6px; font-size:15px; line-height:1.45;"><a href="#" onclick="jumpToSequential(\'' + m.verse + '\'); return false;" style="color:#1c1915; text-decoration:underline;">' + vText + '</a></div>';
-        htmlOut += m.refs.map(r => '<div style="margin-left:12px; font-size:14px;">→ ' + r + '</div>').join('');
+        htmlOut += m.refs.map(r => {
+          const rObj = (typeof verses !== "undefined" && Array.isArray(verses)) ? verses.find(v => v.ref === r) : null;
+          const rText = rObj ? rObj.text : "";
+          let line = '<div style="margin-left:12px; font-size:13px; line-height:1.4;"><a href="#" onclick="jumpToSequential(\'' + r + '\'); return false;" style="color:#2d5a7f; text-decoration:underline;">→ ' + r + '</a>';
+          if (rText) line += ' <span style="color:#1c1915;">— ' + rText + '</span>';
+          line += '</div>';
+          return line;
+        }).join('');
         htmlOut += '</div>';
       }
       results.innerHTML = htmlOut;
